@@ -389,6 +389,17 @@ describe("tracker registry", () => {
       expect(aither?.name).toBe("Aither")
     })
 
+    it("exposes HD-Olimpo with its verified UNIT3D connection", () => {
+      expect(getTrackerBySlug("hd-olimpo")).toMatchObject({
+        url: "https://hd-olimpo.club",
+        platform: "unit3d",
+        apiPath: "/api/user",
+        unit3dAuthStyle: "bearer",
+        warning: true,
+        draft: false,
+      })
+    })
+
     it("returns undefined for unknown slug", () => {
       expect(getTrackerBySlug("nonexistent")).toBeUndefined()
     })

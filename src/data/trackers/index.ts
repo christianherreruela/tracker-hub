@@ -30,6 +30,7 @@ export * from "./filelist"
 export * from "./gazellegames"
 export * from "./greatposterwall"
 export * from "./hawkeuno"
+export * from "./hd-olimpo"
 export * from "./hdbits"
 export * from "./hdtorrents"
 export * from "./infinityhd"
@@ -93,6 +94,7 @@ import { filelist } from "./filelist"
 import { gazellegames } from "./gazellegames"
 import { greatposterwall } from "./greatposterwall"
 import { hawkeuno } from "./hawkeuno"
+import { hdOlimpo } from "./hd-olimpo"
 import { hdbits } from "./hdbits"
 import { hdtorrents } from "./hdtorrents"
 import { infinityhd } from "./infinityhd"
@@ -157,6 +159,7 @@ export const ALL_TRACKERS: TrackerRegistryEntry[] = [
   gazellegames,
   greatposterwall,
   hawkeuno,
+  hdOlimpo,
   hdbits,
   hdtorrents,
   infinityhd,
