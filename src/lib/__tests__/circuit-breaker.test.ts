@@ -737,6 +737,42 @@ describe("pollAllTrackers: retries a tracker paused while unreachable", () => {
     vi.useRealTimers()
   })
 
+  it.each([
+    ["a successful poll less than 24h ago", 24 * HOUR - 1, null, 0],
+    ["a successful poll exactly 24h ago", 24 * HOUR, null, 1],
+    ["a recent failure despite an overdue success", 48 * HOUR, HOUR, 0],
+    ["a failed first poll 23h ago", null, 23 * HOUR, 0],
+    ["a failed first poll 24h ago", null, 24 * HOUR, 1],
+    ["no previous attempt", null, null, 1],
+  ] as const)("limits HappyFappy after %s", async (_, sinceSuccess, sinceFailure, polls) => {
+    mockPollCycle(
+      makeTrackerRow({
+        registrySlug: "happyfappy",
+        lastPolledAt: sinceSuccess === null ? null : ago(sinceSuccess),
+        lastErrorAt: sinceFailure === null ? null : ago(sinceFailure),
+      })
+    )
+    const adapter = mockSuccessAdapter()
+    mockUpdateChain()
+
+    await pollAllTrackers(MOCK_KEY)
+
+    expect(adapter.fetchStats).toHaveBeenCalledTimes(polls)
+  })
+
+  it.each([
+    [24 * HOUR - 1, 0],
+    [24 * HOUR, 1],
+  ])("does not retry a paused HappyFappy early (%i ms since failure)", async (age, polls) => {
+    mockPollCycle(pausedRow({ registrySlug: "happyfappy", lastErrorAt: ago(age) }))
+    const adapter = mockSuccessAdapter()
+    mockUpdateChain()
+
+    await pollAllTrackers(MOCK_KEY)
+
+    expect(adapter.fetchStats).toHaveBeenCalledTimes(polls)
+  })
+
   it("retries once one poll interval has passed, and a success un-pauses it", async () => {
     mockPollCycle(pausedRow())
     const adapter = mockSuccessAdapter()

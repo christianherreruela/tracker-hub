@@ -25,7 +25,6 @@ import {
 import { errMsg, isDecryptionError, sanitizeNetworkError } from "@/lib/error-utils"
 import { localDateStr, trackerDateStr } from "@/lib/formatters"
 import {
-  POLL_BATCH_TOLERANCE_MS,
   POLL_CYCLE_DEADLINE_MS,
   POLL_FAILURE_THRESHOLD,
   POLL_INTERVAL_DEFAULT,
@@ -42,6 +41,7 @@ import {
   getPauseState,
   isRetryablePollError,
   isRetryingPause,
+  isScheduledPollDue,
   pauseRetryPickupAt,
   resolveRequiredRatio,
 } from "@/lib/tracker-status"
@@ -466,6 +466,11 @@ export async function pollTracker(
     )
 
     try {
+      // Do not keep sending requests to a restricted tracker that has rejected access.
+      const failureThreshold =
+        site.entry.minimumPollIntervalMinutes !== undefined && !isRetryablePollError(message)
+          ? 1
+          : POLL_FAILURE_THRESHOLD
       const now = new Date()
       const [updated] = await db
         .update(trackers)
@@ -474,7 +479,7 @@ export async function pollTracker(
           lastErrorAt: now,
           consecutiveFailures: sql`${trackers.consecutiveFailures} + 1`,
           // A pause keeps the time it began through every failed retry.
-          pausedAt: sql`COALESCE(${trackers.pausedAt}, CASE WHEN ${trackers.consecutiveFailures} + 1 >= ${POLL_FAILURE_THRESHOLD} THEN ${now.toISOString()}::timestamp END)`,
+          pausedAt: sql`COALESCE(${trackers.pausedAt}, CASE WHEN ${trackers.consecutiveFailures} + 1 >= ${failureThreshold} THEN ${now.toISOString()}::timestamp END)`,
           updatedAt: now,
         })
         .where(eq(trackers.id, trackerId))
@@ -489,7 +494,7 @@ export async function pollTracker(
             trackerId,
             trackerName: tracker?.name,
             consecutiveFailures: updated.consecutiveFailures,
-            threshold: POLL_FAILURE_THRESHOLD,
+            threshold: failureThreshold,
             lastError: message,
           },
           `Tracker ${trackerId} auto-paused after ${updated.consecutiveFailures} consecutive failures`
@@ -509,9 +514,9 @@ export async function pollTracker(
           {
             trackerId,
             consecutiveFailures: updated.consecutiveFailures,
-            threshold: POLL_FAILURE_THRESHOLD,
+            threshold: failureThreshold,
           },
-          `Poll failure ${updated.consecutiveFailures}/${POLL_FAILURE_THRESHOLD} for tracker ${trackerId}`
+          `Poll failure ${updated.consecutiveFailures}/${failureThreshold} for tracker ${trackerId}`
         )
       }
     } catch (dbError) {
@@ -626,7 +631,6 @@ export async function pollAllTrackers(encryptionKey: Buffer): Promise<void> {
     .limit(1)
 
   const intervalMinutes = settings?.trackerPollIntervalMinutes ?? POLL_INTERVAL_DEFAULT
-  const globalIntervalMs = intervalMinutes * 60 * 1000
 
   const allTrackers = await db
     .select(POLL_TRACKER_COLUMNS)
@@ -664,8 +668,7 @@ export async function pollAllTrackers(encryptionKey: Buffer): Promise<void> {
       )
       return false
     }
-    const lastPoll = tracker.lastPolledAt?.getTime() ?? 0
-    return now - lastPoll >= globalIntervalMs - POLL_BATCH_TOLERANCE_MS
+    return isScheduledPollDue(tracker, intervalMinutes, now)
   })
 
   if (overdue.length === 0) return

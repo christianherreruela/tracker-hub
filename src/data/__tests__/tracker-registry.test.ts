@@ -88,6 +88,15 @@ describe("tracker registry", () => {
     expect(findSharedHosts(ALL_TRACKERS)).toEqual([])
   })
 
+  it("has positive integer minimum poll intervals when specified", () => {
+    for (const tracker of ALL_TRACKERS) {
+      const interval = tracker.minimumPollIntervalMinutes
+      if (interval === undefined) continue
+      expect(Number.isInteger(interval), tracker.slug).toBe(true)
+      expect(interval, tracker.slug).toBeGreaterThan(0)
+    }
+  })
+
   it("every tracker has an explicit draft field (true or false)", () => {
     for (const tracker of ALL_TRACKERS) {
       expect(
@@ -427,14 +436,14 @@ describe("tracker registry", () => {
       expect(ALL_TRACKERS.find((tracker) => tracker.slug === "torrentland")?.draft).toBe(true)
     })
 
-    it("keeps HappyFappy inactive until profile access and rules are verified", () => {
-      expect(getTrackerBySlug("happyfappy")).toBeUndefined()
-      expect(ALL_TRACKERS.find((tracker) => tracker.slug === "happyfappy")).toMatchObject({
+    it("exposes HappyFappy as an opt-in preview with a daily poll limit", () => {
+      expect(getTrackerBySlug("happyfappy")).toMatchObject({
         url: "https://www.happyfappy.net",
         platform: "luminance",
         apiPath: "/user.php",
         previousHosts: ["happyfappy.org"],
-        draft: true,
+        minimumPollIntervalMinutes: 1440,
+        draft: false,
         warning: true,
       })
     })

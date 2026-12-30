@@ -39,8 +39,8 @@ export function DataSection({ initialPollInterval }: DataSectionProps) {
       <div className="flex flex-col gap-3">
         <H3>Tracker Poll Interval</H3>
         <Paragraph>
-          How often all trackers are polled for new stats. All trackers poll on the same schedule to
-          keep data points aligned.
+          How often trackers are polled for new stats. Some trackers have a longer minimum interval
+          (for example, HappyFappy polls at most once every 24 hours automatically).
         </Paragraph>
         <Select
           value={String(pollInterval)}

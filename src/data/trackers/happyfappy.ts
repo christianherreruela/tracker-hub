@@ -1,7 +1,7 @@
 // src/data/trackers/happyfappy.ts
 // References: Prowlarr Indexers and Jackett happyfappy.yml (Luminance).
-// Public Luminance profile template confirms the stats fields; live HTML and
-// operator permission for automated profile reads are not yet verified.
+// Public Luminance profile template and PT-depiler confirm the profile fields.
+// Live account access and operator permission for automated reads remain unverified.
 // The site rules explicitly prohibit Telegram bots. This integration does not use them.
 
 import type { TrackerRegistryEntry } from "@/data/tracker-registry"
@@ -32,10 +32,20 @@ export const happyfappy: TrackerRegistryEntry = {
   bannedGroups: [],
   notableMembers: [],
 
+  // Placeholders, not verified tracker rules. Use the profile's required ratio.
+  rules: {
+    minimumRatio: 0,
+    seedTimeHours: 0,
+    loginIntervalDays: 0,
+    fullRulesMarkdown: [
+      "Rules are unverified. Consult the tracker before relying on ratio, seed-time or inactivity thresholds. Telegram bots are prohibited.",
+    ],
+  },
+  minimumPollIntervalMinutes: 1440,
   warning: true,
   warningNote:
-    "Draft only: profile fields identified, live profile and operator permission for automated reads still unverified. Telegram bots are prohibited.",
-  draft: true,
+    "Opt-in account statistics preview. Automatic profile polls are at least 24 hours apart. Live account access and operator permission are unverified; only add if authorized. Zero rule values are placeholders. Telegram bots are prohibited.",
+  draft: false,
   supportsTransitPapers: false,
   profileUrlPattern: "/user.php?id={id}",
 }

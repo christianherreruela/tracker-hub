@@ -149,17 +149,46 @@ function isRetryingPause(tracker: {
   return tracker.lastError !== null && isRetryablePollError(tracker.lastError)
 }
 
+type PollScheduleRow = {
+  registrySlug?: string | null
+  lastPolledAt?: Date | string | null
+  lastErrorAt?: Date | string | null
+}
+
+function automaticPollPolicy(tracker: PollScheduleRow, globalMinutes: number) {
+  const minimum = registryEntryFor({ registrySlug: tracker.registrySlug ?? null })
+    ?.minimumPollIntervalMinutes
+  return {
+    intervalMinutes: Math.max(globalMinutes, minimum ?? 0),
+    strict: minimum !== undefined,
+    toleranceMs: minimum === undefined ? POLL_BATCH_TOLERANCE_MS : 0,
+  }
+}
+
+/** A restricted tracker must also wait after a failed attempt, not just a success. */
+export function isScheduledPollDue(
+  tracker: PollScheduleRow,
+  globalMinutes: number,
+  now: number
+): boolean {
+  const policy = automaticPollPolicy(tracker, globalMinutes)
+  const success = tracker.lastPolledAt ? new Date(tracker.lastPolledAt).getTime() : 0
+  const failure =
+    policy.strict && tracker.lastErrorAt ? new Date(tracker.lastErrorAt).getTime() : 0
+  return now - Math.max(success, failure) >= policy.intervalMinutes * 60_000 - policy.toleranceMs
+}
+
 // When a retrying pause comes due. The first retry comes one poll interval
 // after the failure that paused it, and each failed retry doubles the wait, up
 // to PAUSE_RETRY_MAX_MS. A retry never comes sooner than a normal poll would.
 // Null when there is no failure time to count from.
 /** @internal Used by tests. */
 export function pauseRetryDueAt(
-  tracker: { lastErrorAt?: Date | string | null; consecutiveFailures: number },
+  tracker: PollScheduleRow & { consecutiveFailures: number },
   pollIntervalMinutes: number
 ): Date | null {
   if (!tracker.lastErrorAt) return null
-  const intervalMs = pollIntervalMinutes * 60_000
+  const intervalMs = automaticPollPolicy(tracker, pollIntervalMinutes).intervalMinutes * 60_000
   const retries = tracker.consecutiveFailures - POLL_FAILURE_THRESHOLD
   const wait = Math.max(intervalMs, Math.min(intervalMs * 2 ** retries, PAUSE_RETRY_MAX_MS))
   return new Date(new Date(tracker.lastErrorAt).getTime() + wait)
@@ -168,18 +197,19 @@ export function pauseRetryDueAt(
 // The first moment a scheduler check picks the retry up, which polls trackers
 // due within the batch tolerance of it.
 function pauseRetryPickupAt(
-  tracker: { lastErrorAt?: Date | string | null; consecutiveFailures: number },
+  tracker: PollScheduleRow & { consecutiveFailures: number },
   pollIntervalMinutes: number
 ): Date | null {
   const dueAt = pauseRetryDueAt(tracker, pollIntervalMinutes)
-  return dueAt && new Date(dueAt.getTime() - POLL_BATCH_TOLERANCE_MS)
+  const { toleranceMs } = automaticPollPolicy(tracker, pollIntervalMinutes)
+  return dueAt && new Date(dueAt.getTime() - toleranceMs)
 }
 
 // When the retry runs: the first check at or after its pickup time. Checks fall
 // on whole multiples of the tick from the epoch, the same instants on the server
 // and in any browser, since every UTC offset is a whole number of 15 minutes.
 function pauseRetryRunsAt(
-  tracker: { lastErrorAt?: Date | string | null; consecutiveFailures: number },
+  tracker: PollScheduleRow & { consecutiveFailures: number },
   pollIntervalMinutes: number
 ): Date | null {
   const pickupAt = pauseRetryPickupAt(tracker, pollIntervalMinutes)

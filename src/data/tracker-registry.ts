@@ -114,6 +114,8 @@ export interface TrackerRegistryEntry {
   draft?: boolean
   warning?: boolean
   warningNote?: string
+  /** Minimum interval between automatic profile poll attempts, including failures. */
+  minimumPollIntervalMinutes?: number
   /**
    * The tracker has permanently shut down. This is registry data, not adapter
    * data: a defunct tracker's API is gone, so nothing about it can be learned at
