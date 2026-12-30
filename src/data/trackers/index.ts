@@ -30,6 +30,7 @@ export * from "./fearnopeer"
 export * from "./filelist"
 export * from "./gazellegames"
 export * from "./greatposterwall"
+export * from "./happyfappy"
 export * from "./hawkeuno"
 export * from "./hd-olimpo"
 export * from "./hdbits"
@@ -99,6 +100,7 @@ import { fearnopeer } from "./fearnopeer"
 import { filelist } from "./filelist"
 import { gazellegames } from "./gazellegames"
 import { greatposterwall } from "./greatposterwall"
+import { happyfappy } from "./happyfappy"
 import { hawkeuno } from "./hawkeuno"
 import { hdOlimpo } from "./hd-olimpo"
 import { hdbits } from "./hdbits"
@@ -169,6 +171,7 @@ export const ALL_TRACKERS: TrackerRegistryEntry[] = [
   filelist,
   gazellegames,
   greatposterwall,
+  happyfappy,
   hawkeuno,
   hdOlimpo,
   hdbits,

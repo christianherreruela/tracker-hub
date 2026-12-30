@@ -427,6 +427,18 @@ describe("tracker registry", () => {
       expect(ALL_TRACKERS.find((tracker) => tracker.slug === "torrentland")?.draft).toBe(true)
     })
 
+    it("keeps HappyFappy inactive until profile access and rules are verified", () => {
+      expect(getTrackerBySlug("happyfappy")).toBeUndefined()
+      expect(ALL_TRACKERS.find((tracker) => tracker.slug === "happyfappy")).toMatchObject({
+        url: "https://www.happyfappy.net",
+        platform: "luminance",
+        apiPath: "/user.php",
+        previousHosts: ["happyfappy.org"],
+        draft: true,
+        warning: true,
+      })
+    })
+
     it("returns undefined for unknown slug", () => {
       expect(getTrackerBySlug("nonexistent")).toBeUndefined()
     })
