@@ -3,14 +3,14 @@ name: Tracker Hub Preview
 on:
   push:
     branches:
-      - hub/v0.1
+      - 'hub/**'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: tracker-hub-preview
+  group: tracker-hub-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -32,11 +32,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm tsc
-      - run: pnpm biome check src/data/trackers/hd-olimpo.ts src/data/trackers/bitporn.ts src/data/trackers/milnueve.ts src/data/trackers/torrenteros.ts src/data/trackers/torrentland.ts src/data/trackers/speedapp.ts src/data/trackers/index.ts src/data/__tests__/tracker-registry.test.ts src/data/platform-types.ts src/lib/credential-forms.ts src/lib/tracker-platforms/index.ts src/lib/tracker-platforms/adapters/speedapp.ts src/lib/tracker-platforms/__tests__/speedapp.test.ts src/lib/tracker-platforms/__tests__/adapters.contract.test.ts
-      - run: pnpm exec tsx scripts/validate-trackers.ts hd-olimpo bitporn milnueve torrenteros speedapp torrentland
+      - run: pnpm biome check src/data/trackers/hd-olimpo.ts src/data/trackers/happyfappy.ts src/data/trackers/bitporn.ts src/data/trackers/milnueve.ts src/data/trackers/torrenteros.ts src/data/trackers/torrentland.ts src/data/trackers/speedapp.ts src/data/trackers/index.ts src/data/__tests__/tracker-registry.test.ts src/data/platform-types.ts src/lib/credential-forms.ts src/lib/tracker-platforms/index.ts src/lib/tracker-platforms/adapters/speedapp.ts src/lib/tracker-platforms/adapters/luminance.ts src/lib/tracker-platforms/__tests__/luminance.test.ts src/lib/tracker-platforms/__tests__/speedapp.test.ts src/lib/tracker-platforms/__tests__/adapters.contract.test.ts
+      - run: pnpm exec tsx scripts/validate-trackers.ts hd-olimpo bitporn milnueve torrenteros speedapp torrentland happyfappy
       - run: pnpm test:run
 
   build:
+    if: github.ref == 'refs/heads/hub/v0.1'
     needs: verify
     name: Build and smoke-test ${{ matrix.arch }}
     runs-on: ${{ matrix.runner }}
