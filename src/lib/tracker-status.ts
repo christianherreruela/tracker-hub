@@ -33,6 +33,7 @@ type TrackerHealth =
   | "paused-user"
   | "offline"
   | "unlinked"
+  | "local-only"
 
 interface HealthMeta {
   label: string
@@ -42,6 +43,12 @@ interface HealthMeta {
 }
 
 const HEALTH_META: Record<TrackerHealth, HealthMeta> = {
+  "local-only": {
+    label: "Local / manual",
+    description: "Local estimates or manually entered totals; no account polling",
+    dot: { tone: "muted", glow: false },
+    badge: "default",
+  },
   healthy: {
     label: "Healthy",
     description: "Ratio at least double the required ratio",
@@ -156,8 +163,9 @@ type PollScheduleRow = {
 }
 
 function automaticPollPolicy(tracker: PollScheduleRow, globalMinutes: number) {
-  const minimum = registryEntryFor({ registrySlug: tracker.registrySlug ?? null })
-    ?.minimumPollIntervalMinutes
+  const minimum = registryEntryFor({
+    registrySlug: tracker.registrySlug ?? null,
+  })?.minimumPollIntervalMinutes
   return {
     intervalMinutes: Math.max(globalMinutes, minimum ?? 0),
     strict: minimum !== undefined,
@@ -173,8 +181,7 @@ export function isScheduledPollDue(
 ): boolean {
   const policy = automaticPollPolicy(tracker, globalMinutes)
   const success = tracker.lastPolledAt ? new Date(tracker.lastPolledAt).getTime() : 0
-  const failure =
-    policy.strict && tracker.lastErrorAt ? new Date(tracker.lastErrorAt).getTime() : 0
+  const failure = policy.strict && tracker.lastErrorAt ? new Date(tracker.lastErrorAt).getTime() : 0
   return now - Math.max(success, failure) >= policy.intervalMinutes * 60_000 - policy.toleranceMs
 }
 
@@ -290,6 +297,7 @@ function getTrackerHealth(tracker: TrackerSummary): TrackerHealth {
   // First, because nothing else can tell. An old error or a user pause can sit
   // on an unlinked row, and a stats reset clears the message the poll left.
   if (!tracker.linked) return "unlinked"
+  if (registryEntryFor(tracker)?.localOnly) return "local-only"
   const pause = getPauseState(tracker)
   if (pause.isPaused) return pause.reason === "failure" ? "paused" : "paused-user"
   if (tracker.lastError) return "error"

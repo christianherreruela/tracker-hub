@@ -12,7 +12,7 @@ export const pier720: TrackerRegistryEntry = {
 
   // ── Platform & API ──────────────────────────────────────────────────
   platform: "custom",
-  apiPath: "/api/user",
+  apiPath: "",
 
   // ── Content ─────────────────────────────────────────────────────────
   specialty: "Sports",
@@ -41,11 +41,12 @@ export const pier720: TrackerRegistryEntry = {
   },
 
   // ── Status ──────────────────────────────────────────────────────────
-  warning: false,
-  warningNote: "",
+  warning: true,
+  warningNote: "Account API permission not confirmed. Local or manual statistics only.",
 
   // ── Flags ───────────────────────────────────────────────────────────
-  draft: true,
+  draft: false,
+  localOnly: true,
   supportsTransitPapers: false,
   profileUrlPattern: "",
 }

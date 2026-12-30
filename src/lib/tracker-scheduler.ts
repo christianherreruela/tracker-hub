@@ -7,7 +7,7 @@ import type { Agent as HttpAgent } from "node:http"
 
 import { and, desc, eq, isNotNull, isNull, lt, notInArray, sql } from "drizzle-orm"
 import cron, { type ScheduledTask } from "node-cron"
-import { registryHostname, trackerSiteFor } from "@/data/tracker-registry"
+import { registryEntryFor, registryHostname, trackerSiteFor } from "@/data/tracker-registry"
 import { pruneDismissedAlerts } from "@/lib/alert-pruning"
 import { pruneCoverageGaps } from "@/lib/app-liveness"
 import { decrypt } from "@/lib/crypto"
@@ -160,7 +160,7 @@ export async function pollTracker(
     .where(eq(trackers.id, trackerId))
     .limit(1)
 
-  if (!tracker?.isActive) return false
+  if (!tracker?.isActive || registryEntryFor(tracker)?.localOnly) return false
   // The token only ever goes to an address from the tracker list.
   const site = trackerSiteFor(tracker)
   if (!site) {
@@ -640,6 +640,7 @@ export async function pollAllTrackers(encryptionKey: Buffer): Promise<void> {
   const now = Date.now()
 
   const overdue = allTrackers.filter((tracker) => {
+    if (registryEntryFor(tracker)?.localOnly) return false
     const pause = getPauseState(tracker)
     if (pause.isPaused) {
       const pickupAt = isRetryingPause(tracker)

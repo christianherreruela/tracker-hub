@@ -547,6 +547,7 @@ describe("POST /api/settings/backup/restore — credential re-encryption", () =>
       qbtTag: "drift",
       remoteUserId: 42,
       platformMeta: '{"class":"Elite"}',
+      localTrackingState: null, // Local observations require recalibration after restore.
       mouseholeUrl: "https://mousehole.example.com/u/driftling",
       encryptedMouseholeToken: encrypt("fake-mousehole-token-7f3a", backupKey),
       avatarData: "data:image/webp;base64,AAAA",

@@ -145,7 +145,7 @@ describe("POST /api/settings/reset-stats", () => {
     expect(deletes).toHaveLength(2)
     const row = { lastPolledAt: new Date(), lastError: "HTTP 503" }
     applyUpdates(updates, [row])
-    expect(row).toEqual({ lastPolledAt: null, lastError: null })
+    expect(row).toEqual({ lastPolledAt: null, lastError: null, localTrackingState: null })
   })
 
   // Without its marker, a restore-paused tracker reads as an ordinary failure
@@ -162,7 +162,11 @@ describe("POST /api/settings/reset-stats", () => {
     const restored = { lastPolledAt: new Date(), lastError: UNLINKED_RESTORE_ERROR }
     const failing = { lastPolledAt: new Date(), lastError: "HTTP 503" }
     applyUpdates(updates, [restored, failing])
-    expect(restored).toEqual({ lastPolledAt: null, lastError: UNLINKED_RESTORE_ERROR })
-    expect(failing).toEqual({ lastPolledAt: null, lastError: null })
+    expect(restored).toEqual({
+      lastPolledAt: null,
+      lastError: UNLINKED_RESTORE_ERROR,
+      localTrackingState: null,
+    })
+    expect(failing).toEqual({ lastPolledAt: null, lastError: null, localTrackingState: null })
   })
 })

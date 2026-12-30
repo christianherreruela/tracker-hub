@@ -254,7 +254,11 @@ function TrackerOverviewGrid({ trackers, showHealthIndicators = true }: TrackerO
                 </div>
 
                 {/* Row 2: Class/rank, or why the tracker isn't polled */}
-                {health === "paused" || health === "paused-user" || health === "unlinked" ? (
+                {health === "local-only" ? (
+                  <span className="font-mono text-3xs text-muted uppercase tracking-wider ml-4.5">
+                    Local / manual
+                  </span>
+                ) : health === "paused" || health === "paused-user" || health === "unlinked" ? (
                   <span
                     className={clsx(
                       "font-mono text-3xs uppercase tracking-wider ml-4.5",

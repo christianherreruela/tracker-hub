@@ -1,6 +1,6 @@
 // src/data/trackers/torrentland.ts
 // Platform reference: https://github.com/Prowlarr/Prowlarr/issues/1611
-// Account polling uses the documented platform endpoint; live verification is pending.
+// Account polling is disabled: the user supplied rules prohibiting automation.
 
 import type { TrackerRegistryEntry } from "@/data/tracker-registry"
 
@@ -11,8 +11,8 @@ export const torrentland: TrackerRegistryEntry = {
   url: "https://torrentland.li",
   description: "Spanish-language private tracker reported to use UNIT3D.",
 
-  platform: "unit3d",
-  apiPath: "/api/user",
+  platform: "custom",
+  apiPath: "",
 
   specialty: "Spanish-language films and television",
   contentCategories: ["Movies", "TV"],
@@ -40,8 +40,9 @@ export const torrentland: TrackerRegistryEntry = {
 
   warning: true,
   warningNote:
-    "Draft only: confirm current API permissions and a successful account stats response before enabling. Do not scrape or bypass access restrictions.",
-  draft: true,
+    "Website automation prohibited by the rules supplied by the user. Local or manual statistics only.",
+  draft: false,
+  localOnly: true,
   supportsTransitPapers: false,
   profileUrlPattern: "",
 }

@@ -120,3 +120,22 @@ Next.js 16 (App Router), PostgreSQL with Drizzle ORM, ECharts, node-cron, Argon2
 ## License
 
 [GPL-3.0](https://github.com/jordanlambrecht/tracker-tracker/blob/main/LICENSE)
+
+### Local-only tracker statistics (Tracker Hub)
+
+Torrentland, Boxing Torrents and 720pier can be added without tracker credentials.
+Select the tracker and open its detail page. Enter the official upload and download
+totals and, optionally, rank, bonus, seeding/leeching and hit-and-run counts.
+Choose **Manual only** or **Hybrid (local client estimates)**. This feature never
+polls the tracker website or uses RSS, API tokens, cookies or automated login.
+It does not change any torrent or initiate transfers.
+
+Hybrid mode uses the existing Transmission and qBittorrent client polling interval
+and matches torrents by a unique announce host or explicit client tag/label.
+Conflicting matches are skipped. The first successful sample after calibration
+establishes the counter baseline (some traffic before this sample may be missed).
+Only subsequent deltas and genuinely new local torrents are included. Removed or
+reset counters do not subtract totals; imports and ambiguous data may be missed.
+Freeleech, upload multipliers, traffic from other clients and tracker-specific
+accounting make the estimates different from official credit. Enter new official
+totals to recalibrate. A backup restore or stats reset requires recalibration.

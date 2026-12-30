@@ -162,7 +162,7 @@ function LinkTrackerDialog({
         <div className="flex flex-col gap-1">
           <H2 className="uppercase tracking-wider">Tracker</H2>
           <TrackerCombobox
-            presets={ADDABLE_TRACKERS}
+            presets={ADDABLE_TRACKERS.filter((t) => !t.localOnly)}
             held={heldSlugs}
             value={slug}
             onChange={handlePick}

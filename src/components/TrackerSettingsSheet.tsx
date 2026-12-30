@@ -348,37 +348,39 @@ function TrackerSettingsSheet({ open, tracker, onClose, onUpdated }: TrackerSett
           />
 
           {/* Credentials. Show the masked status or the change input. */}
-          <div className="flex flex-col gap-1">
-            <H2 className="uppercase tracking-wider">Credentials</H2>
-            {changingKey ? (
-              <div className="flex flex-col gap-2">
-                <CredentialFields
-                  form={credentialForm}
-                  values={credentials}
-                  onChange={setCredentialField}
-                  error={errors.apiToken}
-                  surface="sheet"
+          {!registryEntryFor(tracker)?.localOnly && (
+            <div className="flex flex-col gap-1">
+              <H2 className="uppercase tracking-wider">Credentials</H2>
+              {changingKey ? (
+                <div className="flex flex-col gap-2">
+                  <CredentialFields
+                    form={credentialForm}
+                    values={credentials}
+                    onChange={setCredentialField}
+                    error={errors.apiToken}
+                    surface="sheet"
+                  />
+                  <Button
+                    variant="minimal"
+                    size="sm"
+                    text="Cancel"
+                    className="self-start"
+                    onClick={() => {
+                      setChangingKey(false)
+                      setCredentials(EMPTY_CREDENTIAL_VALUES)
+                      setErrors({})
+                    }}
+                  />
+                </div>
+              ) : (
+                // test-connection and the save both refuse a key for a row with no
+                // tracker. An unlinked row gets a new key by being linked.
+                <MaskedSecret
+                  onChangeClick={tracker.linked ? () => setChangingKey(true) : undefined}
                 />
-                <Button
-                  variant="minimal"
-                  size="sm"
-                  text="Cancel"
-                  className="self-start"
-                  onClick={() => {
-                    setChangingKey(false)
-                    setCredentials(EMPTY_CREDENTIAL_VALUES)
-                    setErrors({})
-                  }}
-                />
-              </div>
-            ) : (
-              // test-connection and the save both refuse a key for a row with no
-              // tracker. An unlinked row gets a new key by being linked.
-              <MaskedSecret
-                onChangeClick={tracker.linked ? () => setChangingKey(true) : undefined}
-              />
-            )}
-          </div>
+              )}
+            </div>
+          )}
 
           <div className="flex flex-col gap-1">
             <Input
@@ -510,19 +512,21 @@ function TrackerSettingsSheet({ open, tracker, onClose, onUpdated }: TrackerSett
             </p>
           </div>
 
-          <Toggle
-            label="Use proxy"
-            checked={form.useProxy}
-            onChange={(v) => updateField("useProxy", v)}
-            disabled={!proxyAvailable || proxyAvailable === null}
-            description={
-              proxyAvailable
-                ? USE_PROXY_DESCRIPTION
-                : proxyAvailable === false && form.useProxy
-                  ? "The proxy is off in Settings, so this tracker polls directly. It uses the proxy again once the proxy is back on."
-                  : "No proxy configured. Enable a proxy in Settings first."
-            }
-          />
+          {!registryEntryFor(tracker)?.localOnly && (
+            <Toggle
+              label="Use proxy"
+              checked={form.useProxy}
+              onChange={(v) => updateField("useProxy", v)}
+              disabled={!proxyAvailable || proxyAvailable === null}
+              description={
+                proxyAvailable
+                  ? USE_PROXY_DESCRIPTION
+                  : proxyAvailable === false && form.useProxy
+                    ? "The proxy is off in Settings, so this tracker polls directly. It uses the proxy again once the proxy is back on."
+                    : "No proxy configured. Enable a proxy in Settings first."
+              }
+            />
+          )}
 
           <Toggle
             label="Count cross-seed towards unsatisfieds"

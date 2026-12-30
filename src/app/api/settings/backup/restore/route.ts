@@ -630,6 +630,8 @@ async function runRestore(request: Request, auth: { encryptionKey: string }) {
             qbtTag: (fields.qbtTag as string | null) ?? null,
             remoteUserId: (fields.remoteUserId as number | null) ?? null,
             platformMeta: (fields.platformMeta as string | null) ?? null,
+            // Client IDs are remapped on restore. Require a fresh calibration.
+            localTrackingState: null,
             // A plain file can be edited, and no registry vouches for a Mousehole
             // address, so only an authenticated file may pair it with the token.
             mouseholeUrl: isEncrypted ? ((fields.mouseholeUrl as string | null) ?? null) : null,

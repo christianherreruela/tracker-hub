@@ -28,7 +28,7 @@
 import "server-only"
 
 import { and, asc, desc, eq, gte, sql } from "drizzle-orm"
-import { trackerSiteFor } from "@/data/tracker-registry"
+import { registryEntryFor } from "@/data/tracker-registry"
 import { DEFAULT_TRACKER_COLOR } from "@/lib/constants"
 import { db } from "@/lib/db"
 import { registryEntryForStoredUrl } from "@/lib/db/backfill-registry-slug"
@@ -398,7 +398,7 @@ export async function getTrackerListForDashboard(): Promise<TrackerSummary[]> {
  * one is a duplicate.
  */
 function storedAddressEntry(row: { baseUrl: string; registrySlug: string | null }) {
-  return trackerSiteFor(row) ? undefined : registryEntryForStoredUrl(row.baseUrl)
+  return registryEntryFor(row) ? undefined : registryEntryForStoredUrl(row.baseUrl)
 }
 
 /**

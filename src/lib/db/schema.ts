@@ -22,6 +22,7 @@ import {
   uniqueIndex,
   varchar,
 } from "drizzle-orm/pg-core"
+import type { LocalTrackingState } from "@/lib/local-tracking"
 
 export const appSettings = pgTable("app_settings", {
   id: serial("id").primaryKey(),
@@ -136,6 +137,7 @@ export const trackers = pgTable("trackers", {
   qbtTag: varchar("qbt_tag", { length: 100 }),
   remoteUserId: integer("remote_user_id"),
   platformMeta: text("platform_meta"),
+  localTrackingState: jsonb("local_tracking_state").$type<LocalTrackingState>(),
   mouseholeUrl: text("mousehole_url"),
   // Mousehole's MOUSEHOLE_AUTH_TOKEN, sealed under the master key. Same
   // invariant and the same five lifecycle sites as encryptedCredentials above,

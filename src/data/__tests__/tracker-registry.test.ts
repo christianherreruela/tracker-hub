@@ -431,9 +431,10 @@ describe("tracker registry", () => {
       })
     })
 
-    it("keeps Torrentland out of the active registry pending API permission verification", () => {
-      expect(getTrackerBySlug("torrentland")).toBeUndefined()
-      expect(ALL_TRACKERS.find((tracker) => tracker.slug === "torrentland")?.draft).toBe(true)
+    it("exposes restricted or unverified trackers exclusively in local mode", () => {
+      for (const slug of ["torrentland", "720pier", "boxing-torrents"]) {
+        expect(getTrackerBySlug(slug)).toMatchObject({ localOnly: true, draft: false, apiPath: "" })
+      }
     })
 
     it("exposes SportsCult as an opt-in preview with a daily poll limit", () => {

@@ -124,7 +124,7 @@ export function TrackerDetailHeader({
         <div className="flex items-center gap-2 w-full sm:w-auto justify-start sm:shrink-0">
           {/* Nothing polls an unlinked or defunct row. Debug and Poll Now are
               refused, and a pause would have nothing to pause. */}
-          {tracker.linked && !registryEntry?.defunct && (
+          {tracker.linked && !registryEntry?.defunct && !registryEntry?.localOnly && (
             <>
               <Tooltip content="Fetch raw API response">
                 <Button
@@ -170,14 +170,16 @@ export function TrackerDetailHeader({
               />
             </>
           )}
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={onOpenCredentials}
-            aria-label="Tracker credentials"
-          >
-            <KeyIcon width="16" height="16" />
-          </Button>
+          {!registryEntry?.localOnly && (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={onOpenCredentials}
+              aria-label="Tracker credentials"
+            >
+              <KeyIcon width="16" height="16" />
+            </Button>
+          )}
           <Button
             variant="secondary"
             size="sm"

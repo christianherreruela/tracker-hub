@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     await db.transaction(async (tx) => {
       await tx.delete(trackerSnapshots)
       await tx.delete(clientSnapshots)
-      await tx.update(trackers).set({ lastPolledAt: null })
+      await tx.update(trackers).set({ lastPolledAt: null, localTrackingState: null })
       // The restore's marker is the only record of why a restored row came back
       // unlinked, so it stays. A null lastError fails ne() but has nothing to clear.
       await tx

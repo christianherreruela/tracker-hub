@@ -336,3 +336,21 @@ describe("AddTrackerDialog request bodies", () => {
     expect(saved).not.toHaveProperty("platformType")
   })
 })
+
+describe("AddTrackerDialog local-only", () => {
+  it("adds Torrentland without credentials, connection test or initial remote poll", async () => {
+    const user = userEvent.setup()
+    const onAdded = vi.fn()
+    render(<AddTrackerDialog open heldSlugs={NONE_HELD} onClose={vi.fn()} onAdded={onAdded} />)
+    await user.type(screen.getByPlaceholderText("Search trackers…"), "Torrentland")
+    await user.keyboard("{Enter}")
+    await user.click(screen.getByRole("button", { name: "Add Tracker" }))
+    expect(testConnectionRequest()).toBeUndefined()
+    expect(JSON.parse(String(createRequest()?.[1]?.body))).toMatchObject({
+      slug: "torrentland",
+      apiToken: "",
+    })
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/poll"))).toBe(false)
+    expect(onAdded).toHaveBeenCalledWith(99)
+  })
+})

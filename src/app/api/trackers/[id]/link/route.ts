@@ -47,6 +47,11 @@ export async function POST(request: Request, props: RouteContext) {
   if (!entry) {
     return NextResponse.json({ error: TRACKER_UNKNOWN_ERROR }, { status: 400 })
   }
+  if (entry.localOnly)
+    return NextResponse.json(
+      { error: "Add this tracker in local-only mode instead" },
+      { status: 400 }
+    )
   if (entry.defunct) {
     return NextResponse.json({ error: TRACKER_DEFUNCT_ERROR }, { status: 400 })
   }

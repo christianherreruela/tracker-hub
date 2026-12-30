@@ -83,6 +83,7 @@ import { asiancinema } from "./asiancinema"
 import { avistaz } from "./avistaz"
 import { beyondhd } from "./beyondhd"
 import { bibliotik } from "./bibliotik"
+import { boxingTorrents } from "./boxing-torrents"
 import { bitporn } from "./bitporn"
 import { blutopia } from "./blutopia"
 import { broadcasthenet } from "./broadcasthenet"
@@ -155,6 +156,7 @@ export const ALL_TRACKERS: TrackerRegistryEntry[] = [
   beyondhd,
   bibliotik,
   bitporn,
+  boxingTorrents,
   blutopia,
   broadcasthenet,
   c411,

@@ -5,6 +5,7 @@ import clsx from "clsx"
 import { type ReactNode, useMemo } from "react"
 import { AnalyticsCharts } from "@/components/tracker-detail/AnalyticsCharts"
 import { buildCoreStatDescriptors } from "@/components/tracker-detail/CoreStatCards"
+import { registryEntryFor } from "@/data/tracker-registry"
 import { PollLog } from "@/components/tracker-detail/PollLog"
 import { SlotRenderer } from "@/components/tracker-detail/SlotRenderer"
 import { StatCard, type TrendDirection } from "@/components/ui/StatCard"
@@ -151,6 +152,7 @@ export function AnalyticsTab({
 
       <hr className="border-border" />
       <PollLog
+        localOnly={registryEntryFor(tracker)?.localOnly === true}
         snapshots={snapshots}
         lastPolledAt={tracker.lastPolledAt}
         lastError={tracker.lastError}

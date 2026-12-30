@@ -127,7 +127,9 @@ function AddTrackerDialog({ open, onClose, onAdded, heldSlugs }: AddTrackerDialo
       next.preset = "Select a tracker"
     }
 
-    const credentialError = validateCredentialValues(credentialForm, credentials)
+    const credentialError = selectedEntry?.localOnly
+      ? null
+      : validateCredentialValues(credentialForm, credentials)
     if (credentialError) {
       next.apiToken = credentialError
     }
@@ -148,29 +150,33 @@ function AddTrackerDialog({ open, onClose, onAdded, heldSlugs }: AddTrackerDialo
 
     // navigator is a browser-only global; this component is server-rendered on
     // first load, so it is read in the handler and never during render.
-    const effectiveApiToken = buildCredentialBlob(credentialForm, credentials, navigator.userAgent)
+    const effectiveApiToken = selectedEntry?.localOnly
+      ? ""
+      : buildCredentialBlob(credentialForm, credentials, navigator.userAgent)
     // The test and the first poll take the same route.
     const proxyChoice = proxyUsable ? { useProxy } : {}
 
     try {
-      const testRes = await fetch("/api/trackers/test-connection", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          slug: selectedPreset,
-          apiToken: effectiveApiToken,
-          ...proxyChoice,
-        }),
-      })
+      if (!selectedEntry?.localOnly) {
+        const testRes = await fetch("/api/trackers/test-connection", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            slug: selectedPreset,
+            apiToken: effectiveApiToken,
+            ...proxyChoice,
+          }),
+        })
 
-      const testData = await testRes.json()
+        const testData = await testRes.json()
 
-      if (!testRes.ok) {
-        setErrors({ apiToken: testData.error ?? "Connection failed" })
-        return
+        if (!testRes.ok) {
+          setErrors({ apiToken: testData.error ?? "Connection failed" })
+          return
+        }
+
+        setTestResult({ username: testData.username, group: testData.group })
       }
-
-      setTestResult({ username: testData.username, group: testData.group })
 
       const saveRes = await fetch("/api/trackers", {
         method: "POST",
@@ -196,7 +202,8 @@ function AddTrackerDialog({ open, onClose, onAdded, heldSlugs }: AddTrackerDialo
       }
 
       // Fire-and-forget initial poll so the tracker has data immediately
-      fetch(`/api/trackers/${saveData.id}/poll`, { method: "POST" }).catch(() => {})
+      if (!selectedEntry?.localOnly)
+        fetch(`/api/trackers/${saveData.id}/poll`, { method: "POST" }).catch(() => {})
 
       resetForm()
       onAdded(saveData.id)
@@ -259,31 +266,38 @@ function AddTrackerDialog({ open, onClose, onAdded, heldSlugs }: AddTrackerDialo
           placeholder={selectedEntry?.name ?? "Custom name for this tracker"}
         />
 
-        <div
-          className={clsx(
-            "flex flex-col",
-            credentialForm.kind === "cookies-username" ||
-              credentialForm.kind === "token-username" ||
-              credentialForm.kind === "login"
-              ? "gap-3"
-              : "gap-1"
-          )}
-        >
-          <CredentialFields
-            form={credentialForm}
-            values={credentials}
-            onChange={setCredentialField}
-            error={errors.apiToken}
-            surface="dialog"
-            trackerName={selectedEntry?.name ?? ""}
+        {selectedEntry?.localOnly ? (
+          <Notice
+            box
+            message="Local-only tracker. Enter official totals on its detail page; no tracker credentials or website requests."
           />
-          {testResult && (
-            <Notice variant="success">
-              Connected as <span className="font-semibold">{testResult.username}</span>
-              {testResult.group ? ` (${testResult.group})` : ""}
-            </Notice>
-          )}
-        </div>
+        ) : (
+          <div
+            className={clsx(
+              "flex flex-col",
+              credentialForm.kind === "cookies-username" ||
+                credentialForm.kind === "token-username" ||
+                credentialForm.kind === "login"
+                ? "gap-3"
+                : "gap-1"
+            )}
+          >
+            <CredentialFields
+              form={credentialForm}
+              values={credentials}
+              onChange={setCredentialField}
+              error={errors.apiToken}
+              surface="dialog"
+              trackerName={selectedEntry?.name ?? ""}
+            />
+            {testResult && (
+              <Notice variant="success">
+                Connected as <span className="font-semibold">{testResult.username}</span>
+                {testResult.group ? ` (${testResult.group})` : ""}
+              </Notice>
+            )}
+          </div>
+        )}
 
         <div className="flex flex-col gap-1">
           <Input
@@ -341,7 +355,7 @@ function AddTrackerDialog({ open, onClose, onAdded, heldSlugs }: AddTrackerDialo
           />
         )}
 
-        {proxyUsable && (
+        {proxyUsable && !selectedEntry?.localOnly && (
           <Toggle
             label="Use proxy"
             checked={useProxy}

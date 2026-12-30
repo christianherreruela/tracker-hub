@@ -40,6 +40,7 @@
 // never reached the client, and its next success clears that lastError.
 
 import { eq, lt, sql } from "drizzle-orm"
+import { recordLocalClientObservation } from "@/lib/local-tracking-store"
 import cron, { type ScheduledTask } from "node-cron"
 import { markAppStopped, touchAppLiveness } from "@/lib/app-liveness"
 import { db } from "@/lib/db"
@@ -341,7 +342,8 @@ export async function deepPollClient(
   clientId: number,
   encryptionKey: Buffer,
   trackerTags: string[],
-  announceHostKeys: ReadonlySet<string> = new Set()
+  announceHostKeys: ReadonlySet<string> = new Set(),
+  localRows: Parameters<typeof recordLocalClientObservation>[3] = []
 ): Promise<void> {
   const [client] = await db
     .select(DEEP_POLL_COLUMNS)
@@ -531,6 +533,14 @@ export async function deepPollClient(
             }
       )
       .where(eq(downloadClients.id, clientId))
+    try {
+      await recordLocalClientObservation(clientId, sanitizedTorrents, now, localRows)
+    } catch {
+      log.warn(
+        { clientId },
+        "Local tracker accounting failed; next successful observation will retry"
+      )
+    }
     getRefusedUntil().delete(clientId)
 
     const recovered = noteSuccess(clientId, "deep-poll")
@@ -651,6 +661,7 @@ async function deepPollAllClients(encryptionKey: Buffer): Promise<void> {
   // what let the cached list match the warm read.
   const trackerRows = await db
     .select({
+      id: trackers.id,
       qbtTag: trackers.qbtTag,
       baseUrl: trackers.baseUrl,
       registrySlug: trackers.registrySlug,
@@ -660,7 +671,9 @@ async function deepPollAllClients(encryptionKey: Buffer): Promise<void> {
   const announceHostKeys = announceHostKeySet(trackerRows)
 
   await Promise.allSettled(
-    overdue.map((c) => deepPollClient(c.id, encryptionKey, trackerTags, announceHostKeys))
+    overdue.map((c) =>
+      deepPollClient(c.id, encryptionKey, trackerTags, announceHostKeys, trackerRows)
+    )
   )
 }
 

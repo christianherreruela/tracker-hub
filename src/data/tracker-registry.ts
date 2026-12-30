@@ -132,6 +132,8 @@ export interface TrackerRegistryEntry {
    * with no timezone drift.
    */
   defunctDate?: string
+  /** Account stats may only be entered by hand or estimated from local clients. */
+  localOnly?: boolean
   supportsTransitPapers?: boolean
   profileUrlPattern?: string
   gazelleAuthStyle?: GazelleAuthStyle
@@ -185,7 +187,9 @@ export interface TrackerSite {
  */
 export function trackerSiteFor(tracker: { registrySlug: string | null }): TrackerSite | null {
   const entry = registryEntryFor(tracker)
-  return entry ? { url: entry.url, apiPath: entry.apiPath, platform: entry.platform, entry } : null
+  return entry && !entry.localOnly
+    ? { url: entry.url, apiPath: entry.apiPath, platform: entry.platform, entry }
+    : null
 }
 
 /**

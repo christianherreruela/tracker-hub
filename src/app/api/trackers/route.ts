@@ -66,8 +66,7 @@ export async function POST(request: Request) {
     typeof slug !== "string" ||
     typeof apiToken !== "string" ||
     !name.trim() ||
-    !slug.trim() ||
-    !apiToken.trim()
+    !slug.trim()
   ) {
     return NextResponse.json(
       { error: "name, slug, and apiToken are required strings" },
@@ -87,6 +86,18 @@ export async function POST(request: Request) {
 
   const trimmedName = name.trim()
   const trimmedApiToken = apiToken.trim()
+  if (
+    entry.localOnly ? Boolean(trimmedApiToken || mouseholeUrl || mouseholeToken) : !trimmedApiToken
+  ) {
+    return NextResponse.json(
+      {
+        error: entry.localOnly
+          ? "Local-only trackers do not accept credentials"
+          : "API token is required",
+      },
+      { status: 400 }
+    )
+  }
 
   const nameErr = validateMaxLength(trimmedName, TRACKER_NAME_MAX, "Name")
   if (nameErr) return nameErr
@@ -160,8 +171,9 @@ export async function POST(request: Request) {
         qbtTag: typeof qbtTag === "string" ? qbtTag.trim() : null,
         mouseholeUrl: trimmedMouseholeUrl || null,
         encryptedMouseholeToken: trimmedMouseholeToken ? encrypt(trimmedMouseholeToken, key) : null,
+        prowlarrOptOut: entry.localOnly === true,
         joinedAt: typeof joinedAt === "string" && joinedAt ? joinedAt : null,
-        useProxy: useProxy !== false && (proxy?.proxyEnabled ?? false),
+        useProxy: !entry.localOnly && useProxy !== false && (proxy?.proxyEnabled ?? false),
       })
       .returning()
 

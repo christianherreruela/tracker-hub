@@ -5,6 +5,7 @@
 // Caches as base64 in the DB; re-fetches weekly.
 
 import { eq } from "drizzle-orm"
+import { registryEntryFor } from "@/data/tracker-registry"
 import { NextResponse } from "next/server"
 import {
   authenticate,
@@ -74,6 +75,7 @@ export async function GET(_request: Request, props: RouteContext) {
 
   const [tracker] = await db
     .select({
+      registrySlug: trackers.registrySlug,
       platformType: trackers.platformType,
       remoteUserId: trackers.remoteUserId,
       useProxy: trackers.useProxy,
@@ -86,7 +88,7 @@ export async function GET(_request: Request, props: RouteContext) {
     .where(eq(trackers.id, trackerId))
     .limit(1)
 
-  if (!tracker?.remoteUserId) {
+  if (!tracker?.remoteUserId || registryEntryFor(tracker)?.localOnly) {
     return NextResponse.json({ error: "No avatar available" }, { status: 404 })
   }
 

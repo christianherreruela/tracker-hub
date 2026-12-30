@@ -14,6 +14,7 @@ interface PollLogProps {
   lastPolledAt: string | null
   lastError: string | null
   lastErrorAt: string | null
+  localOnly?: boolean
   userPausedAt?: string | null
 }
 
@@ -49,6 +50,7 @@ export function PollLog({
   lastError,
   lastErrorAt,
   userPausedAt,
+  localOnly = false,
 }: PollLogProps) {
   const [open, setOpen] = useState(false)
 
@@ -62,7 +64,7 @@ export function PollLog({
         leftIcon={<ChevronToggle expanded={open} />}
         className="w-fit"
         onClick={() => setOpen((o) => !o)}
-        text={`Last polled: ${lastPolledLabel}`}
+        text={`${localOnly ? "Last local update" : "Last polled"}: ${lastPolledLabel}`}
       />
       {open && (
         <div className="nm-inset-sm bg-control-bg overflow-hidden overflow-x-auto styled-scrollbar rounded-nm-md">
@@ -109,9 +111,9 @@ export function PollLog({
                   <span className="text-secondary">
                     <RatioText ratio={snapshotRatio(snap)} />
                   </span>
-                  {snap.isManual && (
+                  {(snap.isManual || localOnly) && (
                     <span className="text-accent/60 text-[10px] uppercase tracking-wider">
-                      Manual
+                      {localOnly ? (snap.isManual ? "Official (manual)" : "Estimated") : "Manual"}
                     </span>
                   )}
                 </div>

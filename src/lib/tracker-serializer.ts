@@ -2,7 +2,7 @@
 import "server-only"
 
 import type { PlatformType } from "@/data/platform-types"
-import { trackerSiteFor } from "@/data/tracker-registry"
+import { registryEntryFor, trackerSiteFor } from "@/data/tracker-registry"
 import { DEFAULT_TRACKER_COLOR } from "@/lib/constants"
 import type { TrackerRow as FullTrackerRow, TrackerSnapshotRow } from "@/lib/db/schema"
 import type { TrackerProwlarrState, TrackerSummary } from "@/types/api"
@@ -17,6 +17,7 @@ import type { PlatformMeta } from "@/types/tracker-stats"
 // hasMouseholeToken, which server-data.ts computes in SQL.
 type TrackerRow = Omit<
   FullTrackerRow,
+  | "localTrackingState"
   | "encryptedApiToken"
   | "encryptedCredentials"
   | "encryptedMouseholeToken"
@@ -50,7 +51,7 @@ export function serializeTrackerResponse(
     baseUrl: site?.url ?? tracker.baseUrl,
     registrySlug: tracker.registrySlug ?? null,
     platformType: site?.platform ?? (tracker.platformType as PlatformType),
-    linked: site !== null,
+    linked: site !== null || registryEntryFor(tracker)?.localOnly === true,
     duplicateOf,
     isActive: tracker.isActive,
     lastPolledAt: tracker.lastPolledAt?.toISOString() ?? null,

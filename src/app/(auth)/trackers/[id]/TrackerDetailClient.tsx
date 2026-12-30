@@ -10,6 +10,7 @@ import { TorrentsTab } from "@/components/dashboard/TorrentsTab"
 import { TrackerCredentialsSheet } from "@/components/TrackerCredentialsSheet"
 import { TrackerDefunctBanner } from "@/components/TrackerDefunctBanner"
 import { TrackerSettingsSheet } from "@/components/TrackerSettingsSheet"
+import { LocalTrackingPanel } from "@/components/tracker-detail/LocalTrackingPanel"
 import { AnalyticsTab } from "@/components/tracker-detail/AnalyticsTab"
 import type { DebugData } from "@/components/tracker-detail/DebugResponseDialog"
 import { DebugResponseDialog } from "@/components/tracker-detail/DebugResponseDialog"
@@ -90,7 +91,7 @@ export function TrackerDetailClient({
   const torrentData = useTrackerTorrents({
     trackerId,
     qbtTag: tracker.qbtTag,
-    rules: registryEntryFor(tracker)?.rules,
+    rules: registryEntryFor(tracker)?.localOnly ? undefined : registryEntryFor(tracker)?.rules,
     tagGroups,
     trackerSeedingCount: tracker.latestStats?.seedingCount,
     qbitmanageConfig,
@@ -290,6 +291,21 @@ export function TrackerDetailClient({
         settingsSaves={settingsSaves}
       />
 
+      {registryEntry?.localOnly && (
+        <LocalTrackingPanel
+          trackerId={trackerId}
+          onSaved={async () => {
+            const [trackerRes, allTimeRes, recentRes] = await Promise.all([
+              fetch(`/api/trackers/${id}`),
+              fetch(`/api/trackers/${id}/snapshots?days=0`),
+              fetch(`/api/trackers/${id}/snapshots?days=2`),
+            ])
+            if (trackerRes.ok) setTracker(await trackerRes.json())
+            if (allTimeRes.ok) setAllTimeSnapshots(await allTimeRes.json())
+            if (recentRes.ok) setRecentSnapshots(await recentRes.json())
+          }}
+        />
+      )}
       {/* Rank Progression */}
       <RankProgress
         userClasses={registryEntry?.userClasses ?? []}
@@ -309,15 +325,17 @@ export function TrackerDetailClient({
       />
 
       {/* Error / pause banners */}
-      <TrackerStatusBanner
-        tracker={tracker}
-        pollError={pollError}
-        onDismissPollError={() => setPollError(null)}
-        onResume={handleResume}
-        onArchived={handleTrackerUpdated}
-        onLinked={handleTrackerUpdated}
-        onDeleted={() => router.push("/")}
-      />
+      {!registryEntry?.localOnly && (
+        <TrackerStatusBanner
+          tracker={tracker}
+          pollError={pollError}
+          onDismissPollError={() => setPollError(null)}
+          onResume={handleResume}
+          onArchived={handleTrackerUpdated}
+          onLinked={handleTrackerUpdated}
+          onDeleted={() => router.push("/")}
+        />
+      )}
 
       {/* Tabs */}
       <div className="flex items-center gap-1 border-b border-border">
