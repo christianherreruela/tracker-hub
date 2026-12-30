@@ -158,12 +158,14 @@ export function parseLuminanceProfile(
     ratio: computeRatio(uploadedBytes, downloadedBytes),
     bufferBytes: computeBufferBytes(uploadedBytes, downloadedBytes),
     seedingCount: seeding ?? null,
-    leechingCount: null,
+    leechingCount: tryParseCount(statText(doc, "Leeching:")) ?? null,
     seedbonus: tryParseCount(credits?.split(":")[1]) ?? null,
     hitAndRuns: null,
     requiredRatio: tryParseCount(statText(doc, "Required ratio:")) ?? null,
     warned: null,
-    freeleechTokens: tryParseCount(statText(doc, "Tokens:")) ?? null,
+    // Some Luminance forks label the same FLTokens field "Slots".
+    freeleechTokens:
+      tryParseCount(statText(doc, "Tokens:")) ?? tryParseCount(statText(doc, "Slots:")) ?? null,
     joinedDate: statTime(doc, "Joined:"),
     lastAccessDate: statTime(doc, "Last Seen:"),
   }

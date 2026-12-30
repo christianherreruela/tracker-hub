@@ -1,6 +1,8 @@
 // src/data/trackers/happyfappy.ts
 // References: Prowlarr Indexers and Jackett happyfappy.yml (Luminance).
-// Profile layout, automated profile access and rules still need verification.
+// Public Luminance profile template confirms the stats fields; live HTML and
+// operator permission for automated profile reads are not yet verified.
+// The site rules explicitly prohibit Telegram bots. This integration does not use them.
 
 import type { TrackerRegistryEntry } from "@/data/tracker-registry"
 
@@ -22,6 +24,7 @@ export const happyfappy: TrackerRegistryEntry = {
   logo: "",
   trackerHubSlug: "",
   statusPageUrl: "",
+  bonusName: "Credits",
   previousHosts: ["happyfappy.org"],
 
   userClasses: [],
@@ -31,7 +34,7 @@ export const happyfappy: TrackerRegistryEntry = {
 
   warning: true,
   warningNote:
-    "Draft only: confirm operator permission for automated profile reads and validate the profile and login flow. Do not rely on unverified ratio or seeding rules.",
+    "Draft only: profile fields identified, live profile and operator permission for automated reads still unverified. Telegram bots are prohibited.",
   draft: true,
   supportsTransitPapers: false,
   profileUrlPattern: "/user.php?id={id}",

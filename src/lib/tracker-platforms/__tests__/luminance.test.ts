@@ -111,6 +111,53 @@ describe("Luminance parsing", () => {
     expect(stats.seedingCount).toBe(7)
   })
 
+  it("reads Luminance split stats, personal and community lists with the Slots label", () => {
+    // Synthetic profile based on the public Luminance template and visible field labels.
+    const page = `<a class="username" href="/user.php?id=1">example-user</a>
+      <div class="head colhead_dark">Stats</div><div class="box"><ul class="stats nobullet">
+        <li>Joined: <span class="time" title="Jun 15 2025, 09:00">months ago</span></li>
+        <li>Uploaded: 240 GiB</li><li>Downloaded: 40 GiB</li>
+        <li>Ratio: 6.00</li><li>Required ratio: 0.60</li>
+        <li><a href="/userhistory.php?action=token_history&amp;userid=1">Slots</a>: 4</li>
+      </ul></div>
+      <div class="head colhead_dark">Personal</div><div class="box"><ul class="stats nobullet">
+        <li>Class: Example Rank</li>
+      </ul></div>
+      <div class="head colhead_dark">Community</div><div class="box"><ul class="stats nobullet">
+        <li>Uploaded: 0 [View]</li>
+        <li>Seeding: 18 ( 45 %) [View] [Download]</li>
+        <li>Seeding Size: 130 GiB</li>
+        <li>Leeching: 2 [View]</li>
+      </ul></div>
+      <div id="bonusdiv"><h4>Credits: 1,500.25</h4></div>`
+
+    const stats = parseLuminanceProfile(page, HOST, 1)
+    expect(stats).toMatchObject({
+      username: "example-user",
+      group: "Example Rank",
+      uploadedBytes: 240n * 1024n ** 3n,
+      downloadedBytes: 40n * 1024n ** 3n,
+      ratio: 6,
+      requiredRatio: 0.6,
+      seedingCount: 18,
+      leechingCount: 2,
+      freeleechTokens: 4,
+      seedbonus: 1500.25,
+      joinedDate: "2025-06-15 09:00",
+    })
+  })
+
+  it("preserves zero slots and zero leeching without inventing missing stats", () => {
+    const page = PROFILE_PAGE.replace("Tokens</a>: 3", "Slots</a>: 0").replace(
+      "Seeding: 12 (80.00 GiB)</li>",
+      "Seeding: 12 (80.00 GiB)</li><li>Leeching: 0 [View]</li>"
+    )
+    expect(parseLuminanceProfile(page, HOST)).toMatchObject({
+      leechingCount: 0,
+      freeleechTokens: 0,
+    })
+  })
+
   it("reports no class rather than an empty one when the page shows none", () => {
     const page = `<a class="username" href="/user.php?id=1">x</a><span class="rank"> </span>
       <ul class="stats"><li>Uploaded: 1 GiB</li><li>Downloaded: 0 B</li></ul>`
