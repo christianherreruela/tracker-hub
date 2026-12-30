@@ -337,6 +337,25 @@ describe("AddTrackerDialog request bodies", () => {
   })
 })
 
+describe("AddTrackerDialog daily profile preview", () => {
+  it("adds 720pier with cookies and makes only the initial recorded poll", async () => {
+    const user = userEvent.setup()
+    const onAdded = vi.fn()
+    render(<AddTrackerDialog open heldSlugs={NONE_HELD} onClose={vi.fn()} onAdded={onAdded} />)
+    await user.type(screen.getByPlaceholderText("Search trackers…"), "720pier")
+    await user.keyboard("{Enter}")
+    await user.type(screen.getByLabelText("720pier Username"), "test-user")
+    await user.type(screen.getByLabelText("Browser Cookies"), "phpbb3_example_u=42; phpbb3_example_sid=abc123")
+    await user.click(screen.getByRole("button", { name: "Add Tracker" }))
+    expect(testConnectionRequest()).toBeUndefined()
+    const body = JSON.parse(String(createRequest()?.[1]?.body))
+    expect(body.slug).toBe("720pier")
+    expect(JSON.parse(body.apiToken)).toMatchObject({ username: "test-user", cookies: "phpbb3_example_u=42; phpbb3_example_sid=abc123" })
+    expect(fetchMock.mock.calls.filter(([url]) => String(url).endsWith("/poll"))).toHaveLength(1)
+    expect(onAdded).toHaveBeenCalledWith(99)
+  })
+})
+
 describe("AddTrackerDialog local-only", () => {
   it("adds Torrentland without credentials, connection test or initial remote poll", async () => {
     const user = userEvent.setup()

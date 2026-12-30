@@ -432,9 +432,22 @@ describe("tracker registry", () => {
     })
 
     it("exposes restricted or unverified trackers exclusively in local mode", () => {
-      for (const slug of ["torrentland", "720pier", "boxing-torrents"]) {
+      for (const slug of ["torrentland", "boxing-torrents"]) {
         expect(getTrackerBySlug(slug)).toMatchObject({ localOnly: true, draft: false, apiPath: "" })
       }
+    })
+
+    it("exposes 720pier as an opt-in English profile preview with a daily poll limit", () => {
+      expect(getTrackerBySlug("720pier")).toMatchObject({
+        url: "https://720pier.ru",
+        platform: "720pier",
+        apiPath: "/memberlist.php",
+        minimumPollIntervalMinutes: 1440,
+        rulesUnverified: true,
+        draft: false,
+        warning: true,
+      })
+      expect(getTrackerBySlug("720pier")?.localOnly).toBeFalsy()
     })
 
     it("exposes SportsCult as an opt-in preview with a daily poll limit", () => {

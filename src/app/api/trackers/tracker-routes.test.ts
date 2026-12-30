@@ -1776,6 +1776,17 @@ describe("POST /api/trackers/[id]/poll", () => {
     expect(data.error).toMatch(/Polled a moment ago/)
   })
 
+  it("enforces the daily cooldown for a manual 720pier poll", async () => {
+    trackerRow = { registrySlug: "720pier", lastPolledAt: new Date() }
+    const mockReturning = vi.fn().mockResolvedValue([])
+    const where = vi.fn().mockReturnValue({ returning: mockReturning })
+    vi.mocked(db.update).mockReturnValue({ set: vi.fn().mockReturnValue({ where }) } as never)
+    const response = await PollPOST(makeRequest("http://localhost/api/trackers/1/poll", undefined, "POST"), { params: Promise.resolve({ id: "1" }) })
+    expect(response.status).toBe(429)
+    expect((await response.json()).error).toContain("24 hours")
+    expect(pollTracker).not.toHaveBeenCalled()
+  })
+
   it("returns 404 without claiming a poll slot when the tracker does not exist", async () => {
     trackerRow = undefined
 
@@ -1877,6 +1888,17 @@ describe("POST /api/trackers/poll-all", () => {
     expect((pollTracker as ReturnType<typeof vi.fn>).mock.calls.map(([id]) => id)).toEqual([3, 4])
     expect(lines[0]).toEqual({ total: 2 })
     expect(lines.at(-1)).toEqual({ done: true, polled: 2, failed: 0 })
+  })
+
+  it("skips restricted profile trackers until 24 hours after success or failure", async () => {
+    const now = new Date()
+    mockActiveTrackers([
+      { ...healthy, id: 1, registrySlug: "720pier", lastPolledAt: now },
+      { ...healthy, id: 2, registrySlug: "happyfappy", lastErrorAt: now },
+      { ...healthy, id: 3, registrySlug: "sportscult", lastPolledAt: new Date(now.getTime() - 25 * 3600000) },
+    ])
+    await (await PollAllPOST()).text()
+    expect(vi.mocked(pollTracker).mock.calls.map(([id]) => id)).toEqual([3])
   })
 
   // pollTracker records a failure on the row and resolves false, so the button

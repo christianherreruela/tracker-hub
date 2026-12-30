@@ -37,7 +37,9 @@ Verified (tested against a live account): Aither, AnimeZ, Anthelion, AvistaZ, Bl
 
 Unverified (the adapter exists but has not been tested against a live account): AlphaRatio, AnimeBytes, BroadcasTheNet, Cathode-Ray.Tube, DreadVault, Empornium, ExoticaZ, Great Poster Wall, InfinityHD, Luminarr, MoreThanTV, PassThePopcorn, PrivateHD, Retro Movies Club, RocketHD, SeedCore, TR4KER, Zenith.
 
-Not supported yet: 720pier, AB Torrents, AsianCinema, BeyondHD, Bibliotik, Cinemageddon, HDBits, HD-Torrents, Portugas, Secret Cinema, Sportscult, TV-Vault, UHDBits.
+Profile-only opt-in previews (live account not tested): 720pier, HappyFappy, SportsCult. Automatic polls are limited to once every 24 hours. Use only if authorized by tracker staff.
+
+Not supported yet: AB Torrents, AsianCinema, BeyondHD, Bibliotik, Cinemageddon, HDBits, HD-Torrents, Portugas, Secret Cinema, TV-Vault, UHDBits.
 
 ## Quick Start
 
@@ -123,7 +125,7 @@ Next.js 16 (App Router), PostgreSQL with Drizzle ORM, ECharts, node-cron, Argon2
 
 ### Local-only tracker statistics (Tracker Hub)
 
-Torrentland, Boxing Torrents and 720pier can be added without tracker credentials.
+Torrentland and Boxing Torrents can be added without tracker credentials.
 Select the tracker and open its detail page. Enter the official upload and download
 totals and, optionally, rank, bonus, seeding/leeching and hit-and-run counts.
 Choose **Manual only** or **Hybrid (local client estimates)**. This feature never

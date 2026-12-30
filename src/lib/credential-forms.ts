@@ -293,6 +293,31 @@ export const CREDENTIAL_FORMS = {
     },
   },
 
+  "720pier": {
+    kind: "cookies-username",
+    example: "phpbb3_example_u=42; phpbb3_example_sid=abc123",
+    extraCookieNames: ["\\w+_u", "\\w+_sid"],
+    hidesJoinDate: false,
+    dialog: {
+      username: { label: "720pier Username", placeholder: "Your 720pier username" },
+      secret: {
+        label: "Browser Cookies",
+        tooltip: "Use only if authorized by tracker staff. Set your profile language to English, open DevTools (F12) → Network → your profile request → copy the full Cookie header value.",
+        placeholder: "phpbb3_example_u=42; phpbb3_example_sid=abc123",
+        rows: 3,
+        docs: true,
+      },
+    },
+    sheet: {
+      username: { label: "Username" },
+      secret: {
+        label: "Browser Cookies",
+        placeholder: "Paste Cookie header from DevTools",
+        rows: 3,
+      },
+    },
+  },
+
   sportscult: {
     kind: "cookies",
     example: "PHPSESSID=abc123def456",

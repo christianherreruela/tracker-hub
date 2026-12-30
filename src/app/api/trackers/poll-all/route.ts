@@ -16,6 +16,7 @@ import { db } from "@/lib/db"
 import { appSettings, trackers } from "@/lib/db/schema"
 import { log } from "@/lib/logger"
 import { pollTracker } from "@/lib/tracker-scheduler"
+import { isScheduledPollDue } from "@/lib/tracker-status"
 import { buildProxyAgentFromSettings } from "@/lib/tunnel"
 
 const NDJSON_HEADERS = { "Content-Type": "application/x-ndjson", "Cache-Control": "no-cache" }
@@ -46,6 +47,8 @@ export async function POST() {
         id: trackers.id,
         userPausedAt: trackers.userPausedAt,
         registrySlug: trackers.registrySlug,
+        lastPolledAt: trackers.lastPolledAt,
+        lastErrorAt: trackers.lastErrorAt,
       })
       .from(trackers)
       .where(eq(trackers.isActive, true)),
@@ -55,7 +58,8 @@ export async function POST() {
   const trackersToPoll = activeTrackers.filter((t) => {
     if (t.userPausedAt) return false
     const site = trackerSiteFor(t)
-    return site !== null && !site.entry.defunct
+    return site !== null && !site.entry.defunct &&
+      (site.entry.minimumPollIntervalMinutes === undefined || isScheduledPollDue(t, 0, Date.now()))
   })
 
   const privacyMode = settings ? !settings.storeUsernames : false

@@ -79,6 +79,7 @@ export const PLATFORM_CREDENTIAL_FIELDS: Partial<
     PASSKEY_FIELD,
     { id: "rss_feed_url", label: "RSS feed URL", secret: false },
   ],
+  "720pier": [{ id: "username", label: "Username", secret: false }, { id: "session_cookie", label: "Session cookie" }],
   sportscult: [{ id: "session_cookie", label: "Session cookie" }, PASSKEY_FIELD],
   torrentleech: [{ id: "session_cookie", label: "Session cookie" }, PASSKEY_FIELD],
   c411: [{ id: "api_key", label: "API key" }, PASSKEY_FIELD],

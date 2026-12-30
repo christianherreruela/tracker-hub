@@ -11,8 +11,9 @@ export const pier720: TrackerRegistryEntry = {
   description: "Semi-private tracker for most sports.",
 
   // ── Platform & API ──────────────────────────────────────────────────
-  platform: "custom",
-  apiPath: "",
+  platform: "720pier",
+  apiPath: "/memberlist.php",
+  minimumPollIntervalMinutes: 1440,
 
   // ── Content ─────────────────────────────────────────────────────────
   specialty: "Sports",
@@ -43,11 +44,10 @@ export const pier720: TrackerRegistryEntry = {
 
   // ── Status ──────────────────────────────────────────────────────────
   warning: true,
-  warningNote: "Account API permission not confirmed. Local or manual statistics only.",
+  warningNote: "Read-only English profile preview. Automatic polling at most once every 24 hours. Use only if authorized by tracker staff; rules and live profile compatibility are unverified.",
 
   // ── Flags ───────────────────────────────────────────────────────────
   draft: false,
-  localOnly: true,
   supportsTransitPapers: false,
-  profileUrlPattern: "",
+  profileUrlPattern: "/memberlist.php?mode=viewprofile&u={id}",
 }

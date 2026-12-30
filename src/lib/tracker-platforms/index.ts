@@ -7,6 +7,7 @@
 import "server-only"
 import type { Agent as HttpAgent } from "node:http"
 import type { TrackerRegistryEntry } from "@/data/tracker-registry"
+import { Pier720Adapter } from "./adapters/720pier"
 import { AnimeBytesAdapter } from "./adapters/animebytes"
 import { AvistazAdapter } from "./adapters/avistaz"
 import { BtnAdapter } from "./adapters/btn"
@@ -45,6 +46,7 @@ const adapters: Record<string, TrackerAdapter> = {
   retrotoon: new RetrotoonAdapter(),
   speedapp: new SpeedAppAdapter(),
   sportscult: new SportsCultAdapter(),
+  "720pier": new Pier720Adapter(),
   torrentleech: new TorrentleechAdapter(),
   tr4ker: new Tr4kerAdapter(),
   unit3d: new Unit3dAdapter(),

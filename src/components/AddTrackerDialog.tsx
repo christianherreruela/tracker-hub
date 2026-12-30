@@ -157,7 +157,9 @@ function AddTrackerDialog({ open, onClose, onAdded, heldSlugs }: AddTrackerDialo
     const proxyChoice = proxyUsable ? { useProxy } : {}
 
     try {
-      if (!selectedEntry?.localOnly) {
+      // A daily profile preview gets its first connection check from the initial
+      // recorded poll, rather than hitting the site twice in quick succession.
+      if (!selectedEntry?.localOnly && selectedEntry?.minimumPollIntervalMinutes === undefined) {
         const testRes = await fetch("/api/trackers/test-connection", {
           method: "POST",
           headers: { "Content-Type": "application/json" },

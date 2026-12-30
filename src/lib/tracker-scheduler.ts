@@ -5,7 +5,7 @@
 // Constants: POLL_TRACKER_COLUMNS
 import type { Agent as HttpAgent } from "node:http"
 
-import { and, desc, eq, isNotNull, isNull, lt, notInArray, sql } from "drizzle-orm"
+import { and, desc, eq, isNotNull, isNull, lt, lte, notInArray, or, sql } from "drizzle-orm"
 import cron, { type ScheduledTask } from "node-cron"
 import { registryEntryFor, registryHostname, trackerSiteFor } from "@/data/tracker-registry"
 import { pruneDismissedAlerts } from "@/lib/alert-pruning"
@@ -169,7 +169,24 @@ export async function pollTracker(
   }
   if (site.entry.defunct) return false
 
-  const timestamp = batchTimestamp ?? new Date()
+  // A restricted profile may be due in both a scheduler batch and Poll All.
+  // Claim the same cooldown slot used by Poll Now before any outbound request.
+  // A manual poll already holds the slot from its route.
+  const minimum = site.entry.minimumPollIntervalMinutes
+  const restrictedClaim = minimum !== undefined && !isManual ? new Date() : null
+  const timestamp = restrictedClaim ?? batchTimestamp ?? new Date()
+  if (restrictedClaim && minimum !== undefined) {
+    const threshold = new Date(restrictedClaim.getTime() - minimum * 60_000)
+    const [claimed] = await db.update(trackers)
+      .set({ lastPolledAt: restrictedClaim })
+      .where(and(
+        eq(trackers.id, trackerId),
+        or(isNull(trackers.lastPolledAt), lte(trackers.lastPolledAt, threshold)),
+        or(isNull(trackers.lastErrorAt), lte(trackers.lastErrorAt, threshold))
+      ))
+      .returning({ id: trackers.id })
+    if (!claimed) return false
+  }
 
   try {
     let apiToken: string
@@ -487,6 +504,13 @@ export async function pollTracker(
           consecutiveFailures: trackers.consecutiveFailures,
           pausedAt: trackers.pausedAt,
         })
+
+      // The failure timestamp now enforces the daily wait; restore the real
+      // previous successful poll time just as the manual route does.
+      if (restrictedClaim && updated) {
+        await db.update(trackers).set({ lastPolledAt: tracker.lastPolledAt })
+          .where(and(eq(trackers.id, trackerId), eq(trackers.lastPolledAt, restrictedClaim)))
+      }
 
       if (updated?.pausedAt && !tracker.pausedAt) {
         log.warn(

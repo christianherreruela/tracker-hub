@@ -753,7 +753,7 @@ describe("pollAllTrackers: retries a tracker paused while unreachable", () => {
       })
     )
     const adapter = mockSuccessAdapter()
-    mockUpdateChain()
+    mockUpdateChain([{ id: 1 }])
 
     await pollAllTrackers(MOCK_KEY)
 
@@ -766,11 +766,27 @@ describe("pollAllTrackers: retries a tracker paused while unreachable", () => {
   ])("does not retry a paused HappyFappy early (%i ms since failure)", async (age, polls) => {
     mockPollCycle(pausedRow({ registrySlug: "happyfappy", lastErrorAt: ago(age) }))
     const adapter = mockSuccessAdapter()
-    mockUpdateChain()
+    mockUpdateChain([{ id: 1 }])
 
     await pollAllTrackers(MOCK_KEY)
 
     expect(adapter.fetchStats).toHaveBeenCalledTimes(polls)
+  })
+
+  it("does not fetch 720pier when another poll has claimed the slot", async () => {
+    mockPollCycle(makeTrackerRow({ registrySlug: "720pier", lastPolledAt: ago(25 * HOUR) }))
+    const adapter = mockSuccessAdapter()
+    mockUpdateChain([])
+    await pollAllTrackers(MOCK_KEY)
+    expect(adapter.fetchStats).not.toHaveBeenCalled()
+  })
+
+  it("fetches 720pier once when the daily slot is available", async () => {
+    mockPollCycle(makeTrackerRow({ registrySlug: "720pier", lastPolledAt: ago(24 * HOUR) }))
+    const adapter = mockSuccessAdapter()
+    mockUpdateChain([{ id: 1 }])
+    await pollAllTrackers(MOCK_KEY)
+    expect(adapter.fetchStats).toHaveBeenCalledTimes(1)
   })
 
   it("retries once one poll interval has passed, and a success un-pauses it", async () => {

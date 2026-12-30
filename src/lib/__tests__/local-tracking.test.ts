@@ -18,7 +18,7 @@ const official = {
 const torrent = { hash: "a".repeat(40), uploaded: 500, downloaded: 200, addedAt: 1 }
 describe("local-only account tracking", () => {
   it("never resolves a remote polling site for local-only presets", () => {
-    for (const registrySlug of ["torrentland", "720pier", "boxing-torrents"]) {
+    for (const registrySlug of ["torrentland", "boxing-torrents"]) {
       expect(trackerSiteFor({ registrySlug })).toBeNull()
     }
     expect(trackerSiteFor({ registrySlug: "torrentleech" })).not.toBeNull()

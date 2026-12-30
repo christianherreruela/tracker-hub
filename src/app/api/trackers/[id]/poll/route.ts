@@ -60,7 +60,9 @@ export async function POST(_request: Request, props: RouteContext) {
   }
 
   // Atomically claim poll slot. Prevents TOCTOU race with multiple tabs
-  const threshold = new Date(Date.now() - POLL_MANUAL_COOLDOWN_MS)
+  const minimum = site.entry.minimumPollIntervalMinutes
+  const cooldown = Math.max(POLL_MANUAL_COOLDOWN_MS, (minimum ?? 0) * 60_000)
+  const threshold = new Date(Date.now() - cooldown)
   const claimedAt = new Date()
   const [claimed] = await db
     .update(trackers)
@@ -68,14 +70,15 @@ export async function POST(_request: Request, props: RouteContext) {
     .where(
       and(
         eq(trackers.id, trackerId),
-        or(isNull(trackers.lastPolledAt), lte(trackers.lastPolledAt, threshold))
+        or(isNull(trackers.lastPolledAt), lte(trackers.lastPolledAt, threshold)),
+        minimum !== undefined ? or(isNull(trackers.lastErrorAt), lte(trackers.lastErrorAt, threshold)) : undefined
       )
     )
     .returning({ id: trackers.id })
 
   if (!claimed) {
     return NextResponse.json(
-      { error: "Polled a moment ago. Try again in a few seconds" },
+      { error: minimum !== undefined ? `This tracker allows one poll every ${minimum / 60} hours. Try again later.` : "Polled a moment ago. Try again in a few seconds" },
       { status: 429 }
     )
   }

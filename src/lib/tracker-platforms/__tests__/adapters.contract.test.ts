@@ -37,6 +37,7 @@ const CREDENTIALS: Record<string, string> = {
   avistaz: cookieBlob({ username: "someone" }),
   filelist: cookieBlob(),
   sportscult: cookieBlob(),
+  "720pier": cookieBlob({ username: "someone", cookies: `phpbb3_example_u=42; phpbb3_example_sid=${CANARY}` }),
   iptorrents: cookieBlob(),
   retrotoon: cookieBlob(),
   torrentleech: JSON.stringify({ username: "someone", password: CANARY }),

@@ -39,6 +39,7 @@ describe("CREDENTIAL_FORMS coverage", () => {
       extraCookieNames: ["PHPSESSID", "uid", "pass"],
       example: "PHPSESSID=abc123def456",
     })
+    expect(CREDENTIAL_FORMS["720pier"]).toMatchObject({ kind: "cookies-username", example: "phpbb3_example_u=42; phpbb3_example_sid=abc123" })
     expect(CREDENTIAL_FORMS.sportscult).toMatchObject({
       kind: "cookies",
       extraCookieNames: ["PHPSESSID"],
@@ -107,6 +108,7 @@ describe("maxTokenLengthFor", () => {
     ["unit3d", TRACKER_TOKEN_MAX], // token
     ["animebytes", TRACKER_TOKEN_MAX], // token-username
     ["iptorrents", LARGE_TOKEN_MAX], // cookies
+    ["720pier", LARGE_TOKEN_MAX],
     ["avistaz", LARGE_TOKEN_MAX], // cookies-username
     ["digitalcore", LARGE_TOKEN_MAX], // uid-pass
     ["torrentleech", LARGE_TOKEN_MAX], // login
