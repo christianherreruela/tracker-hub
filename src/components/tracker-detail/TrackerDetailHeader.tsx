@@ -4,8 +4,8 @@
 
 import { H1 } from "@typography"
 import clsx from "clsx"
-import Image from "next/image"
 import { TrackerHubStatus } from "@/components/TrackerHubStatus"
+import { TrackerLogo } from "@/components/TrackerLogo"
 import { ProwlarrIndexerCard } from "@/components/tracker-detail/ProwlarrIndexerCard"
 import { MamMouseholeCard } from "@/components/tracker-detail/platform/MamMouseholeCard"
 import { SlotRenderer } from "@/components/tracker-detail/SlotRenderer"
@@ -82,16 +82,7 @@ export function TrackerDetailHeader({
         <div className="flex flex-col gap-3">
           {/* Title row */}
           <div className="flex items-center gap-3">
-            {registryEntry?.logo && (
-              <Image
-                src={registryEntry.logo}
-                alt=""
-                width={24}
-                height={24}
-                className="shrink-0 object-contain rounded-nm-sm max-h-6"
-                aria-hidden="true"
-              />
-            )}
+            <TrackerLogo entry={registryEntry} name={tracker.name} size={24} />
             <H1 className="text-3xl font-bold tracking-tight">{tracker.name}</H1>
             <StatusDot {...getHealthDot(health)} size="md" />
             {/* An unlinked row's address is only the copy stored when it was added */}

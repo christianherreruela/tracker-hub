@@ -118,7 +118,7 @@ export function buildCoreStatDescriptors(
       // 0 means the tracker requires none; null means nothing is on record
       value: requiredRatio === 0 ? "None" : formatRatio(requiredRatio),
       unit: requiredRatio !== null && requiredRatio > 0 ? "x" : undefined,
-      tooltip: "The minimum ratio you must maintain",
+      tooltip: "The minimum ratio you must maintain. A dash means not verified.",
     },
   ]
 }

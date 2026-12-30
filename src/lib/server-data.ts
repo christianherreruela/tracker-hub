@@ -343,6 +343,7 @@ export const trackerColumns = {
   ),
   remoteUserId: trackers.remoteUserId,
   platformMeta: trackers.platformMeta,
+  ruleOverrides: trackers.ruleOverrides,
   useProxy: trackers.useProxy,
   countCrossSeedUnsatisfied: trackers.countCrossSeedUnsatisfied,
   hideUnreadBadges: trackers.hideUnreadBadges,

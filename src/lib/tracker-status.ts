@@ -18,6 +18,7 @@ import {
   POLL_FAILURE_THRESHOLD,
   POLL_TICK_MINUTES,
 } from "@/lib/limits"
+import { effectiveRules, type RuleOverrides } from "@/lib/tracker-rules"
 import type { TrackerSummary } from "@/types/api"
 
 // Ordered loosely by severity, ascending. "warning" and "no-seeds" are
@@ -263,7 +264,7 @@ function canLink(tracker: Pick<TrackerSummary, "registrySlug" | "duplicateOf">):
   return tracker.registrySlug === null && !tracker.duplicateOf
 }
 
-// The ratio a tracker actually holds this account to. Live requiredRatio wins
+// The configured account requirement wins first. Live requiredRatio wins
 // over the registry's minimumRatio because sliding-ratio sites (Gazelle) report
 // the current figure per account, and 0 is a real value there, hence the
 // explicit checks rather than `??` or `||`. Null means no requirement is on
@@ -273,24 +274,10 @@ function canLink(tracker: Pick<TrackerSummary, "registrySlug" | "duplicateOf">):
 // get a silent null: the registry is reached by slug only.
 function resolveRequiredRatio(
   liveRequiredRatio: number | null | undefined,
-  tracker: { registrySlug: string | null }
+  tracker: { registrySlug: string | null; ruleOverrides?: RuleOverrides | null }
 ): number | null {
-  if (
-    typeof liveRequiredRatio === "number" &&
-    Number.isFinite(liveRequiredRatio) &&
-    liveRequiredRatio >= 0
-  ) {
-    return liveRequiredRatio
-  }
-  const registryMinimum = registryEntryFor(tracker)?.rules?.minimumRatio
-  if (
-    typeof registryMinimum === "number" &&
-    Number.isFinite(registryMinimum) &&
-    registryMinimum >= 0
-  ) {
-    return registryMinimum
-  }
-  return null
+  const ratio = effectiveRules(registryEntryFor(tracker), tracker.ruleOverrides, liveRequiredRatio).minimumRatio
+  return typeof ratio === "number" && Number.isFinite(ratio) && ratio >= 0 ? ratio : null
 }
 
 function getTrackerHealth(tracker: TrackerSummary): TrackerHealth {

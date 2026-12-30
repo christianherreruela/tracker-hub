@@ -34,6 +34,7 @@ export const pier720: TrackerRegistryEntry = {
   notableMembers: [],
 
   // ── Rules ───────────────────────────────────────────────────────────
+  rulesUnverified: true,
   rules: {
     minimumRatio: 0,
     seedTimeHours: 0,

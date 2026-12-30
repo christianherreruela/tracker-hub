@@ -31,6 +31,7 @@ export const hdOlimpo: TrackerRegistryEntry = {
 
   // Required numeric placeholders, NOT confirmed tracker rules.
   // Never rely on these values for ratio, H&R or retention decisions.
+  rulesUnverified: true,
   rules: {
     minimumRatio: 0,
     seedTimeHours: 0,

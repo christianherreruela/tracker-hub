@@ -2,8 +2,8 @@
 "use client"
 
 import clsx from "clsx"
-import Image from "next/image"
 import { type KeyboardEvent, useEffect, useRef, useState } from "react"
+import { TrackerLogo } from "@/components/TrackerLogo"
 import { TriangleWarningIcon } from "@/components/ui/Icons"
 import { Tooltip } from "@/components/ui/Tooltip"
 import type { TrackerRegistryEntry } from "@/data/tracker-registry"
@@ -198,15 +198,7 @@ function TrackerCombobox({ presets, held, value, onChange }: TrackerComboboxProp
                           : "text-secondary hover:text-primary hover:bg-overlay cursor-pointer"
                   )}
                 >
-                  {entry.logo && (
-                    <Image
-                      src={entry.logo}
-                      alt=""
-                      width={18}
-                      height={18}
-                      className="shrink-0 rounded-sm"
-                    />
-                  )}
+                  <TrackerLogo entry={entry} size={18} />
                   <span className="flex-1 truncate">{entry.name}</span>
                   {isHeld && (
                     <span className="text-xs shrink-0">

@@ -34,6 +34,7 @@ export const boxingTorrents: TrackerRegistryEntry = {
   notableMembers: [],
 
   // ── Rules ───────────────────────────────────────────────────────────
+  rulesUnverified: true,
   rules: {
     minimumRatio: 0,
     seedTimeHours: 0,

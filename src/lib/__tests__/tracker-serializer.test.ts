@@ -39,6 +39,7 @@ const mockTracker = {
   prowlarrInstanceId: null,
   prowlarrIndexerId: null,
   prowlarrOptOut: false,
+  ruleOverrides: null,
   createdAt: new Date("2026-01-01"),
   updatedAt: new Date("2026-01-01"),
 }
@@ -199,6 +200,7 @@ describe("serializeTrackerResponse tracker list fields", () => {
       lastAccessAt: null,
       remoteUserId: null,
       platformMeta: null,
+      ruleOverrides: null,
       createdAt: "2026-01-01T00:00:00.000Z",
       prowlarrPin: null,
       prowlarrOptOut: false,

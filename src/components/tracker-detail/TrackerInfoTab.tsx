@@ -12,6 +12,7 @@ import { Tooltip } from "@/components/ui/Tooltip"
 import type { TrackerRegistryEntry } from "@/data/tracker-registry"
 import { hexToRgba } from "@/lib/color-utils"
 import { formatCount, formatRatio, formatUnitCount } from "@/lib/formatters"
+import { effectiveRules, type RuleOverrides } from "@/lib/tracker-rules"
 import type { TrackerLatestStats } from "@/types/api"
 
 // Whole days when the hours divide evenly, as the registry writes most rules.
@@ -28,9 +29,13 @@ interface TrackerInfoTabProps {
   registryEntry: TrackerRegistryEntry | undefined
   stats: TrackerLatestStats | null
   accentColor: string
+  ruleOverrides?: RuleOverrides | null
 }
 
-export function TrackerInfoTab({ registryEntry, stats, accentColor: tc }: TrackerInfoTabProps) {
+export function TrackerInfoTab({ registryEntry, stats, accentColor: tc, ruleOverrides }: TrackerInfoTabProps) {
+  const rules = effectiveRules(registryEntry, ruleOverrides, stats?.requiredRatio)
+  const knownRule = (value: number | undefined, format: (n: number) => string) =>
+    value === undefined ? "Not verified" : value === 0 ? "None" : format(value)
   const [bannedOpen, setBannedOpen] = useState(false)
 
   return (
@@ -51,50 +56,42 @@ export function TrackerInfoTab({ registryEntry, stats, accentColor: tc }: Tracke
       )}
 
       {/* Key Rules */}
-      {registryEntry?.rules && (
+      {(registryEntry?.rules || ruleOverrides) && (
         <div className="flex flex-col gap-3">
           <H2>Key Rules</H2>
           <div className="nm-inset-sm bg-control-bg overflow-hidden rounded-nm-md">
             {[
               {
+                key: "minimumRatio" as const,
                 label: "Minimum Ratio",
-                value:
-                  registryEntry.rules.minimumRatio > 0
-                    ? formatRatio(registryEntry.rules.minimumRatio)
-                    : "None",
-                tip: "Your upload/download ratio must stay above this threshold to avoid demotion or account restrictions.",
+                value: knownRule(rules.minimumRatio, formatRatio),
+                tip: "Account ratio must stay above this threshold to avoid account restrictions.",
               },
               {
+                key: "seedTimeHours" as const,
                 label: "Seed Time",
-                value:
-                  registryEntry.rules.seedTimeHours > 0
-                    ? hoursOrDays(registryEntry.rules.seedTimeHours)
-                    : "None",
-                tip: "The minimum amount of time you must seed each torrent after downloading it.",
+                value: knownRule(rules.seedTimeHours, hoursOrDays),
+                tip: "Minimum time you must seed each torrent.",
               },
               {
+                key: "fulfillmentPeriodHours" as const,
                 label: "Fulfillment Period",
-                value:
-                  registryEntry.rules.fulfillmentPeriodHours != null
-                    ? hoursOrDays(registryEntry.rules.fulfillmentPeriodHours)
-                    : null,
-                tip: "The total window you have to complete the required seed time. Seeding doesn't have to be continuous, but must be met within this period.",
+                value: knownRule(rules.fulfillmentPeriodHours, hoursOrDays),
+                tip: "Total window to complete required seed time (informational).",
               },
               {
+                key: "loginIntervalDays" as const,
                 label: "Login Interval",
-                value: formatUnitCount(registryEntry.rules.loginIntervalDays, "day"),
-                tip: "How long you can go without logging in before your account is parked, pruned, or disabled.",
+                value: knownRule(rules.loginIntervalDays, (n) => formatUnitCount(n, "day")),
+                tip: "Maximum inactivity before your account may be restricted.",
               },
               {
+                key: "hnrBanLimit" as const,
                 label: "H&R Ban Limit",
-                value:
-                  registryEntry.rules.hnrBanLimit != null
-                    ? formatUnitCount(registryEntry.rules.hnrBanLimit, "warning")
-                    : null,
-                tip: "The number of Hit & Run violations allowed before your account is banned or download privileges are revoked.",
+                value: rules.hnrBanLimit == null ? "Not verified" : formatUnitCount(rules.hnrBanLimit, "warning"),
+                tip: "Hit & Run threshold (informational).",
               },
             ]
-              .filter((r) => r.value != null)
               .map((rule, i) => (
                 <div
                   key={rule.label}
@@ -109,6 +106,9 @@ export function TrackerInfoTab({ registryEntry, stats, accentColor: tc }: Tracke
                   </span>
                   <span className="text-base font-mono font-semibold text-primary">
                     {rule.value}
+                    {ruleOverrides?.[rule.key] !== undefined && (
+                      <span className="ml-2 text-xs font-sans text-muted">Manual</span>
+                    )}
                   </span>
                 </div>
               ))}

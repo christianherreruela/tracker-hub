@@ -55,7 +55,7 @@ describe("SortableTrackerItem", () => {
       />
     )
 
-    const dot = screen.getByText("Aither").previousElementSibling
+    const dot = screen.getByText("Aither").parentElement?.querySelector(".bg-muted")
     expect(dot).toHaveClass("bg-muted", "opacity-50")
     expect(dot).toHaveAttribute("aria-hidden", "true")
     expect(dot).not.toHaveClass("animate-pulse-glow")

@@ -40,6 +40,7 @@ import {
 } from "@/lib/mousehole"
 import { matchTrackerIndexers } from "@/lib/prowlarr/matching"
 import { prowlarrIndexerQueryOptions } from "@/lib/query-options"
+import { effectiveRules, parseRuleOverrides, RULE_FIELDS, type RuleKey } from "@/lib/tracker-rules"
 import type { TrackerSummary } from "@/types/api"
 
 interface TrackerSettingsSheetProps {
@@ -66,6 +67,7 @@ interface FormState {
   mouseholeUrl: string
   /** AUTO_INDEXER, NO_INDEXER or pinValue(instanceId, indexerId) */
   prowlarrIndexer: string
+  ruleOverrides: Record<RuleKey, string>
 }
 
 // Select values for the Prowlarr picker. Only the sheet uses them; the API
@@ -89,6 +91,12 @@ function indexerPayload(value: string): Record<string, unknown> {
   return { prowlarrPin: { instanceId, indexerId }, prowlarrOptOut: false }
 }
 
+function ruleForm(t: TrackerSummary): Record<RuleKey, string> {
+  return Object.fromEntries(
+    RULE_FIELDS.map(({ key }) => [key, t.ruleOverrides?.[key]?.toString() ?? ""])
+  ) as Record<RuleKey, string>
+}
+
 function formStateFromTracker(t: TrackerSummary): FormState {
   return {
     name: t.name,
@@ -101,6 +109,7 @@ function formStateFromTracker(t: TrackerSummary): FormState {
     hideUnreadBadges: t.hideUnreadBadges ?? false,
     mouseholeUrl: t.mouseholeUrl ?? "",
     prowlarrIndexer: indexerValue(t),
+    ruleOverrides: ruleForm(t),
   }
 }
 
@@ -126,7 +135,11 @@ function TrackerSettingsSheet({ open, tracker, onClose, onUpdated }: TrackerSett
   }, [tracker])
 
   const registryEntry = registryEntryFor(tracker)
-  const hasLoginPolicy = !!registryEntry?.rules?.loginIntervalDays
+  const inheritedRules = effectiveRules(registryEntry, null, tracker.latestStats?.requiredRatio)
+  const loginDays = form.ruleOverrides.loginIntervalDays.trim() === ""
+    ? inheritedRules.loginIntervalDays
+    : Number(form.ruleOverrides.loginIntervalDays)
+  const hasLoginPolicy = (loginDays ?? 0) > 0
 
   const [proxyAvailable, setProxyAvailable] = useState<boolean | null>(null)
 
@@ -205,6 +218,12 @@ function TrackerSettingsSheet({ open, tracker, onClose, onUpdated }: TrackerSett
 
     const validationErrors: Record<string, string> = {}
     if (!form.name.trim()) validationErrors.name = "Name is required"
+    const parsedOverrides = parseRuleOverrides(Object.fromEntries(
+      RULE_FIELDS.filter(({ key }) => form.ruleOverrides[key].trim() !== "").map(
+        ({ key }) => [key, Number(form.ruleOverrides[key].trim().replace(",", "."))]
+      )
+    ))
+    if (parsedOverrides === undefined) validationErrors.rules = "Use valid, non-negative numbers. Hours, days and counts must be whole numbers."
     // AvistaZ is deliberately absent here, see the submit-time check below.
     if (changingKey && credentialForm.kind !== "cookies-username") {
       const credentialError = validateCredentialValues(credentialForm, credentials)
@@ -274,6 +293,10 @@ function TrackerSettingsSheet({ open, tracker, onClose, onUpdated }: TrackerSett
       countCrossSeedUnsatisfied: form.countCrossSeedUnsatisfied,
       hideUnreadBadges: form.hideUnreadBadges,
       mouseholeUrl: form.mouseholeUrl.trim(),
+    }
+
+    if (JSON.stringify(form.ruleOverrides) !== JSON.stringify(ruleForm(tracker))) {
+      payload.ruleOverrides = parsedOverrides
     }
 
     if (changingKey && trimmedToken) {
@@ -446,6 +469,37 @@ function TrackerSettingsSheet({ open, tracker, onClose, onUpdated }: TrackerSett
             </>
           )}
 
+          <div className="flex flex-col gap-3 border-t border-border pt-4">
+            <div className="flex items-center justify-between gap-2">
+              <H2>Tracker Rules</H2>
+              <Button variant="minimal" size="sm" text="Reset overrides"
+                disabled={busy}
+                onClick={() => updateField("ruleOverrides", Object.fromEntries(
+                  RULE_FIELDS.map(({ key }) => [key, ""])
+                ) as Record<RuleKey, string>)}
+              />
+            </div>
+            <Subtext>
+              Manual rules take priority over detected rules. Leave a field blank to use the
+              detected or verified default. Unknown is not the same as no requirement.
+            </Subtext>
+            {RULE_FIELDS.map(({ key, label, integer }) => (
+              <Input key={key} label={label}
+                inputMode={integer ? "numeric" : "decimal"}
+                value={form.ruleOverrides[key]}
+                placeholder={inheritedRules[key]?.toString() ?? "Unknown"}
+                hint={inheritedRules[key] === undefined ? "Default: not verified" : `Default: ${inheritedRules[key]}`}
+                onChange={(e) => updateField("ruleOverrides", { ...form.ruleOverrides, [key]: e.target.value })}
+                disabled={busy}
+              />
+            ))}
+            <Subtext>
+              0 explicitly means no minimum or deadline; for H&amp;R it means zero tolerance.
+              Seeding deadline and H&amp;R threshold are informational.
+            </Subtext>
+            <Notice message={errors.rules} />
+          </div>
+
           <ColorPicker label="Color" value={form.color} onChange={(v) => updateField("color", v)} />
 
           {!credentialForm.hidesJoinDate && (
@@ -508,7 +562,7 @@ function TrackerSettingsSheet({ open, tracker, onClose, onUpdated }: TrackerSett
                 ? `Currently recorded: ${tracker.lastAccessAt}`
                 : "Not recorded yet."}
               {!hasLoginPolicy &&
-                " This tracker has no login-interval policy, so no dashboard timer will appear. This is for your own records."}
+                " No positive login interval is configured, so no dashboard timer will appear."}
             </p>
           </div>
 

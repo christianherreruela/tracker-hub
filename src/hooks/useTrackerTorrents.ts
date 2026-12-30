@@ -30,7 +30,7 @@ import type { QbitmanageTagConfig, TagGroup } from "@/types/api"
 interface UseTrackerTorrentsParams {
   trackerId: number
   qbtTag: string | null
-  rules?: TrackerRules
+  rules?: Partial<TrackerRules>
   tagGroups?: TagGroup[]
   trackerSeedingCount?: number | null
   qbitmanageConfig?: {

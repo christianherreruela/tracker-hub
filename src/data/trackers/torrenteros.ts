@@ -29,6 +29,7 @@ export const torrenteros: TrackerRegistryEntry = {
   notableMembers: [],
 
   // Placeholders required by the registry schema; not verified rules.
+  rulesUnverified: true,
   rules: {
     minimumRatio: 0,
     seedTimeHours: 0,

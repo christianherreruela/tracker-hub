@@ -35,7 +35,7 @@ export interface SatisfactionRequirement {
  * satisfied too early. Declaring a mode also marks the entry's rules as
  * verified.
  */
-export function resolveSatisfaction(rules?: TrackerRules): SatisfactionRequirement | null {
+export function resolveSatisfaction(rules?: Partial<TrackerRules>): SatisfactionRequirement | null {
   const seedTimeHours = rules?.seedTimeHours ?? 0
   const requiredSeedSeconds = seedTimeHours > 0 ? seedTimeHours * 3600 : null
 

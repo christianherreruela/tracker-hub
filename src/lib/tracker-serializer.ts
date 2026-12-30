@@ -73,6 +73,7 @@ export function serializeTrackerResponse(
     lastAccessAt: tracker.lastAccessAt ?? null,
     remoteUserId: tracker.remoteUserId ?? null,
     platformMeta: parsePlatformMeta(tracker.platformMeta),
+    ruleOverrides: tracker.ruleOverrides ?? null,
     createdAt: tracker.createdAt?.toISOString() ?? new Date().toISOString(),
     prowlarrPin:
       tracker.prowlarrInstanceId != null && tracker.prowlarrIndexerId != null

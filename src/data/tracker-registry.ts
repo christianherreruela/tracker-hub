@@ -87,6 +87,8 @@ export interface TrackerRegistryEntry {
     statsUpdatedAt?: string
   }
   rules?: TrackerRules
+  /** Numeric placeholders are not verified tracker policies. */
+  rulesUnverified?: boolean
   language?: string
   color: string
   logo?: string

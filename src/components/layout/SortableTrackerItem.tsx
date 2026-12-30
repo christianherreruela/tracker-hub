@@ -8,8 +8,10 @@ import clsx from "clsx"
 import Link from "next/link"
 import type { CSSProperties } from "react"
 import { CHART_THEME } from "@/components/charts/lib/theme"
+import { TrackerLogo } from "@/components/TrackerLogo"
 import { FavoriteStarIcon, InfinitySign } from "@/components/ui/Icons"
 import { StatusDot } from "@/components/ui/StatusDot"
+import { registryEntryFor } from "@/data/tracker-registry"
 import { hexToRgba } from "@/lib/color-utils"
 import { formatStatValue, type StatMode } from "@/lib/formatters"
 import { getHealthDot, getTrackerHealth } from "@/lib/tracker-status"
@@ -65,6 +67,7 @@ function SortableTrackerItem({
         </span>
       )}
       {archived ? <StatusDot tone="muted" /> : <StatusDot {...getHealthDot(health)} size="sm" />}
+      <TrackerLogo entry={registryEntryFor(tracker)} name={tracker.name} size={18} />
       <span className="flex-1 truncate text-sm font-semibold">{tracker.name}</span>
       <span className="font-mono text-xs tabular-nums text-tertiary shrink-0">
         {archived ? (

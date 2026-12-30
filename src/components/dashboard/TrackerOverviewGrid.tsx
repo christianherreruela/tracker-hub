@@ -7,6 +7,7 @@ import clsx from "clsx"
 import { useRouter } from "next/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { TrackerDefunctBanner } from "@/components/TrackerDefunctBanner"
+import { TrackerLogo } from "@/components/TrackerLogo"
 import {
   Checkbox,
   ChevronToggle,
@@ -225,6 +226,7 @@ function TrackerOverviewGrid({ trackers, showHealthIndicators = true }: TrackerO
                       color={health === "healthy" ? t.color : undefined}
                     />
                   )}
+                  <TrackerLogo entry={trackerEntries.get(t.id)} name={t.name} size={20} />
                   <span className="font-sans text-sm font-semibold text-primary whitespace-nowrap flex-1 truncate">
                     {t.name}
                   </span>

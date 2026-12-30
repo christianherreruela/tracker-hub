@@ -33,6 +33,7 @@ export const happyfappy: TrackerRegistryEntry = {
   notableMembers: [],
 
   // Placeholders, not verified tracker rules. Use the profile's required ratio.
+  rulesUnverified: true,
   rules: {
     minimumRatio: 0,
     seedTimeHours: 0,

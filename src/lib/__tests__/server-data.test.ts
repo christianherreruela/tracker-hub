@@ -383,6 +383,7 @@ describe("serializeTrackerResponse excludes encryptedApiToken", () => {
       prowlarrInstanceId: null,
       prowlarrIndexerId: null,
       prowlarrOptOut: false,
+      ruleOverrides: null,
       createdAt: new Date(),
       updatedAt: new Date(),
     }

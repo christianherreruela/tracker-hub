@@ -125,6 +125,30 @@ beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock)
 })
 
+describe("manual tracker rules", () => {
+  it("saves only supplied rules and accepts a decimal comma", async () => {
+    const user = userEvent.setup()
+    renderSheet()
+    await user.type(screen.getByLabelText("Minimum account ratio"), "0,75")
+    await user.type(screen.getByLabelText("Minimum seeding (hours)"), "48")
+    await user.type(screen.getByLabelText("Maximum inactivity (days)"), "0")
+    await user.click(screen.getByRole("button", { name: "Save Changes" }))
+    const [save] = trackerRequests()
+    expect(JSON.parse(save[1].body).ruleOverrides).toEqual({ minimumRatio: 0.75, seedTimeHours: 48, loginIntervalDays: 0 })
+  })
+
+  it("resets saved overrides without contacting the tracker", async () => {
+    const user = userEvent.setup()
+    renderSheet({ tracker: { ...TRACKER, ruleOverrides: { minimumRatio: 0.5 } } })
+    expect(screen.getByLabelText("Minimum account ratio")).toHaveValue("0.5")
+    await user.click(screen.getByRole("button", { name: "Reset overrides" }))
+    expect(screen.getByLabelText("Minimum account ratio")).toHaveValue("")
+    await user.click(screen.getByRole("button", { name: "Save Changes" }))
+    const [save] = trackerRequests()
+    expect(JSON.parse(save[1].body).ruleOverrides).toBeNull()
+  })
+})
+
 describe("TrackerSettingsSheet last login shortcut", () => {
   it("fills today's date without writing or closing the sheet", async () => {
     const user = userEvent.setup()
@@ -499,7 +523,7 @@ describe("TrackerSettingsSheet torrentleech credentials", () => {
 describe("TrackerSettingsSheet registry data", () => {
   // The row names its registry entry by slug. A stored URL that happens to
   // match an entry is only a copy, not a key.
-  const loginHint = () => screen.queryByText(/no login-interval policy/i)
+  const loginHint = () => screen.queryByText(/no positive login interval is configured/i)
 
   it("reads the login policy from the slug, not the stored URL", () => {
     renderSheet({

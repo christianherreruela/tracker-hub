@@ -56,6 +56,7 @@ import { log } from "@/lib/logger"
 import { NOTIFY_TOGGLE_KEYS } from "@/lib/notifications/types"
 import { ensureSchedulerRunning, stopScheduler } from "@/lib/scheduler"
 import { backfillTrackerCheckpoints } from "@/lib/today"
+import { parseRuleOverrides } from "@/lib/tracker-rules"
 import { UNLINKED_RESTORE_ERROR } from "@/lib/tracker-status"
 
 const BATCH_SIZE = 500
@@ -632,6 +633,7 @@ async function runRestore(request: Request, auth: { encryptionKey: string }) {
             platformMeta: (fields.platformMeta as string | null) ?? null,
             // Client IDs are remapped on restore. Require a fresh calibration.
             localTrackingState: null,
+            ruleOverrides: parseRuleOverrides(fields.ruleOverrides) ?? null,
             // A plain file can be edited, and no registry vouches for a Mousehole
             // address, so only an authenticated file may pair it with the token.
             mouseholeUrl: isEncrypted ? ((fields.mouseholeUrl as string | null) ?? null) : null,

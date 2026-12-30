@@ -755,6 +755,26 @@ describe("PATCH /api/trackers/[id]", () => {
     ;(db.select as ReturnType<typeof vi.fn>).mockReset()
   })
 
+  it("persists manual rule overrides", async () => {
+    const ruleOverrides = { minimumRatio: 0.75, seedTimeHours: 72, loginIntervalDays: 0 }
+    ;(parseJsonBody as ReturnType<typeof vi.fn>).mockResolvedValue({ ruleOverrides })
+    const mockSet = vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue([]) })
+    ;(db.update as ReturnType<typeof vi.fn>).mockReturnValue({ set: mockSet })
+    const req = makeRequest("http://localhost/api/trackers/1", { ruleOverrides }, "PATCH")
+    const response = await PATCH(req, { params: Promise.resolve({ id: "1" }) })
+    expect(response.status).toBe(200)
+    expect(mockSet.mock.calls[0]?.[0].ruleOverrides).toEqual(ruleOverrides)
+  })
+
+  it("refuses invalid manual rules before writing", async () => {
+    const ruleOverrides = { minimumRatio: -1 }
+    ;(parseJsonBody as ReturnType<typeof vi.fn>).mockResolvedValue({ ruleOverrides })
+    const req = makeRequest("http://localhost/api/trackers/1", { ruleOverrides }, "PATCH")
+    const response = await PATCH(req, { params: Promise.resolve({ id: "1" }) })
+    expect(response.status).toBe(400)
+    expect(db.update).not.toHaveBeenCalled()
+  })
+
   it("answers its own 500 when reading the tracker fails, before encrypting anything", async () => {
     ;(parseJsonBody as ReturnType<typeof vi.fn>).mockResolvedValue({ apiToken: "CANARY-token" })
     ;(db.select as ReturnType<typeof vi.fn>).mockReturnValueOnce({

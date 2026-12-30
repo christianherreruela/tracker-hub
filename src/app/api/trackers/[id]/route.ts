@@ -26,6 +26,7 @@ import { errMsg } from "@/lib/error-utils"
 import { LONG_STRING_MAX, TRACKER_NAME_MAX, TRACKER_TAG_MAX } from "@/lib/limits"
 import { log } from "@/lib/logger"
 import { getTrackerForClient } from "@/lib/server-data"
+import { parseRuleOverrides } from "@/lib/tracker-rules"
 import { NEW_KEY_RESET, PAUSE_RESET, TRACKER_UNLINKED_ERROR } from "@/lib/tracker-status"
 import { isIntegerInRange } from "@/lib/validators"
 
@@ -83,6 +84,13 @@ export async function PATCH(request: Request, props: RouteContext) {
   if (!existing) return NextResponse.json({ error: "Tracker not found" }, { status: 404 })
 
   const updates: Record<string, unknown> = { updatedAt: new Date() }
+  if (body.ruleOverrides !== undefined) {
+    const overrides = parseRuleOverrides(body.ruleOverrides)
+    if (overrides === undefined) {
+      return NextResponse.json({ error: "Invalid tracker rule values" }, { status: 400 })
+    }
+    updates.ruleOverrides = overrides
+  }
 
   if (typeof body.name === "string") {
     const nameErr = validateMaxLength(body.name, TRACKER_NAME_MAX, "Name")

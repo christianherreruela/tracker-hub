@@ -11,6 +11,7 @@ import type { PlatformType } from "@/data/platform-types"
 import type { DownloadClientRow, NotificationTargetRow, ProwlarrInstanceRow } from "@/lib/db/schema"
 import type { SystemEvent } from "@/lib/events"
 import type { NotificationThresholds } from "@/lib/notifications/types"
+import type { RuleOverrides } from "@/lib/tracker-rules"
 import type { PlatformMeta } from "@/types/tracker-stats"
 
 /** Fields shared between TrackerLatestStats and Snapshot */
@@ -81,6 +82,8 @@ export interface TrackerSummary {
   lastAccessAt: string | null
   remoteUserId: number | null
   platformMeta: PlatformMeta | null
+  /** User-entered policy corrections, independent of polling. */
+  ruleOverrides?: RuleOverrides | null
   createdAt: string
   latestStats: TrackerLatestStats | null
   /** A pinned Prowlarr indexer, or null for hostname matching. */

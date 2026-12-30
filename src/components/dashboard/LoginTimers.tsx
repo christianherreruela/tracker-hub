@@ -7,6 +7,7 @@ import { ExternalLinkIcon } from "@/components/ui/Icons"
 import { SectionToggle } from "@/components/ui/SectionToggle"
 import { StatCard } from "@/components/ui/StatCard"
 import { registryEntryFor } from "@/data/tracker-registry"
+import { effectiveRules } from "@/lib/tracker-rules"
 import type { TrackerSummary } from "@/types/api"
 
 interface TimerEntry {
@@ -30,14 +31,15 @@ export function LoginTimers({ trackers, expanded, onToggleExpanded }: LoginTimer
     .map((tracker) => {
       if (!tracker.lastAccessAt || !tracker.isActive) return null
       const entry = registryEntryFor(tracker)
-      if (!entry?.rules?.loginIntervalDays) return null
+      const loginIntervalDays = effectiveRules(entry, tracker.ruleOverrides).loginIntervalDays
+      if (!loginIntervalDays) return null
 
       const lastAccess = new Date(tracker.lastAccessAt).getTime()
       if (Number.isNaN(lastAccess)) return null
 
       return {
         tracker,
-        loginIntervalDays: entry.rules.loginIntervalDays,
+        loginIntervalDays,
         lastAccessAt: tracker.lastAccessAt,
       }
     })

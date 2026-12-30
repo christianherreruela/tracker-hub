@@ -20,6 +20,13 @@ describe("TrackerInfoTab Key Rules", () => {
     expect(screen.getByText("60 days")).toBeInTheDocument()
   })
 
+  it("distinguishes unknown and manually configured values", () => {
+    render(<TrackerInfoTab registryEntry={getTrackerBySlug("hd-olimpo")} stats={null} accentColor="#00d4ff" ruleOverrides={{ minimumRatio: 0.75, loginIntervalDays: 30 }} />)
+    expect(screen.getAllByText("Manual")).toHaveLength(2)
+    expect(screen.getAllByText("Not verified")).toHaveLength(3)
+    expect(screen.getByText("30 days")).toBeInTheDocument()
+  })
+
   it("writes a rule of one in the singular and the rest in the plural", () => {
     const btn = getTrackerBySlug("broadcasthenet")
     if (!btn?.rules) throw new Error("registry entry missing")

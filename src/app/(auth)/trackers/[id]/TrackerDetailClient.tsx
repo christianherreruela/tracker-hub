@@ -22,6 +22,7 @@ import { registryBonusName, registryEntryFor } from "@/data/tracker-registry"
 import { useTrackerTorrents } from "@/hooks/useTrackerTorrents"
 import { hexToRgba } from "@/lib/color-utils"
 import { computeDelta, ratioTrend24h } from "@/lib/data-transforms"
+import { effectiveTorrentRules } from "@/lib/tracker-rules"
 import { PAUSE_RESET } from "@/lib/tracker-status"
 import type {
   DayRange,
@@ -91,7 +92,7 @@ export function TrackerDetailClient({
   const torrentData = useTrackerTorrents({
     trackerId,
     qbtTag: tracker.qbtTag,
-    rules: registryEntryFor(tracker)?.localOnly ? undefined : registryEntryFor(tracker)?.rules,
+    rules: effectiveTorrentRules(registryEntryFor(tracker), tracker.ruleOverrides),
     tagGroups,
     trackerSeedingCount: tracker.latestStats?.seedingCount,
     qbitmanageConfig,
@@ -377,7 +378,7 @@ export function TrackerDetailClient({
       )}
 
       {activeTab === "info" && (
-        <TrackerInfoTab registryEntry={registryEntry} stats={stats} accentColor={tc} />
+        <TrackerInfoTab registryEntry={registryEntry} stats={stats} ruleOverrides={tracker.ruleOverrides} accentColor={tc} />
       )}
 
       {activeTab === "torrents" && (
