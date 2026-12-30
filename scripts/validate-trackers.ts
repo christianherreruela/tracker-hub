@@ -300,4 +300,4 @@ console.log(JSON.stringify({ results }, null, 2))
 
 // Exit 1 if any errors
 const hasErrors = results.some((r) => r.errors.length > 0)
-process.exit(hasErrors ? 1 : 0)
+process.exitCode = hasErrors ? 1 : 0

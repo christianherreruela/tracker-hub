@@ -5,10 +5,10 @@ import clsx from "clsx"
 import { type ReactNode, useMemo } from "react"
 import { AnalyticsCharts } from "@/components/tracker-detail/AnalyticsCharts"
 import { buildCoreStatDescriptors } from "@/components/tracker-detail/CoreStatCards"
-import { registryEntryFor } from "@/data/tracker-registry"
 import { PollLog } from "@/components/tracker-detail/PollLog"
 import { SlotRenderer } from "@/components/tracker-detail/SlotRenderer"
 import { StatCard, type TrendDirection } from "@/components/ui/StatCard"
+import { registryEntryFor } from "@/data/tracker-registry"
 import {
   findOptimalLayout2Col,
   findOptimalLayout3Col,

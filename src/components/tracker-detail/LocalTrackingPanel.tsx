@@ -107,6 +107,7 @@ export function LocalTrackingPanel({
       setSaving(false)
     }
   }
+  const latestObservation = summary ? [...summary.observations].sort().at(-1) : undefined
   return (
     <section className="flex flex-col gap-4 rounded-nm-lg border border-border p-5">
       <h2 className="font-semibold text-lg">Local / manual tracking</h2>
@@ -148,8 +149,8 @@ export function LocalTrackingPanel({
             {summary.mode === "hybrid" && (
               <p className="text-xs text-muted">
                 {summary.observations.length} observed client(s).{" "}
-                {summary.observations.length > 0
-                  ? `Last observation: ${new Date([...summary.observations].sort().at(-1)!).toLocaleString()}`
+                {latestObservation
+                  ? `Last observation: ${new Date(latestObservation).toLocaleString()}`
                   : "Waiting for first client sample."}{" "}
                 {summary.gap && "Some traffic may be unaccounted for; recalibrate periodically."}
               </p>

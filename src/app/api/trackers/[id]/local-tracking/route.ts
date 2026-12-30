@@ -3,8 +3,8 @@ import { NextResponse } from "next/server"
 import { registryEntryFor } from "@/data/tracker-registry"
 import { authenticate, parseJsonBody, parseTrackerId, type RouteContext } from "@/lib/api-helpers"
 import { db } from "@/lib/db"
-import { trackers, trackerSnapshots } from "@/lib/db/schema"
-import { calibrateLocal, localRatio, MAX_BYTES, type LocalOfficial } from "@/lib/local-tracking"
+import { trackerSnapshots, trackers } from "@/lib/db/schema"
+import { calibrateLocal, type LocalOfficial, localRatio, MAX_BYTES } from "@/lib/local-tracking"
 
 function bytes(value: unknown): value is string {
   return typeof value === "string" && /^\d{1,19}$/.test(value) && BigInt(value) <= MAX_BYTES
@@ -64,7 +64,7 @@ export async function POST(request: Request, props: RouteContext) {
   }
   const saved = await db.transaction(async (tx) => {
     const [row] = await tx.select().from(trackers).where(eq(trackers.id, id)).for("update")
-    if (!row || !row.isActive || !registryEntryFor(row)?.localOnly) return false
+    if (!row?.isActive || !registryEntryFor(row)?.localOnly) return false
     const now = new Date()
     const state = calibrateLocal(mode, official, now.toISOString())
     await tx

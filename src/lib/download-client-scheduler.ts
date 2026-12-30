@@ -40,7 +40,6 @@
 // never reached the client, and its next success clears that lastError.
 
 import { eq, lt, sql } from "drizzle-orm"
-import { recordLocalClientObservation } from "@/lib/local-tracking-store"
 import cron, { type ScheduledTask } from "node-cron"
 import { markAppStopped, touchAppLiveness } from "@/lib/app-liveness"
 import { db } from "@/lib/db"
@@ -80,6 +79,7 @@ import {
 } from "@/lib/failure-log-gate"
 import { parseTorrentTags } from "@/lib/fleet"
 import { formatCount, localDateStr } from "@/lib/formatters"
+import { recordLocalClientObservation } from "@/lib/local-tracking-store"
 import { log } from "@/lib/logger"
 import { isOutboundDisabled } from "@/lib/network"
 import { announceHostKeySet, createTrackedTorrentPredicate } from "@/lib/tracker-matching"

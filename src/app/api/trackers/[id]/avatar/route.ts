@@ -5,8 +5,8 @@
 // Caches as base64 in the DB; re-fetches weekly.
 
 import { eq } from "drizzle-orm"
-import { registryEntryFor } from "@/data/tracker-registry"
 import { NextResponse } from "next/server"
+import { registryEntryFor } from "@/data/tracker-registry"
 import {
   authenticate,
   decodeKey,
