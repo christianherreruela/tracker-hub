@@ -400,6 +400,33 @@ describe("tracker registry", () => {
       })
     })
 
+    it.each(["bitporn", "milnueve", "torrenteros"])(
+      "exposes %s as a UNIT3D statistics preview",
+      (slug) => {
+        expect(getTrackerBySlug(slug)).toMatchObject({
+          platform: "unit3d",
+          apiPath: "/api/user",
+          draft: false,
+          warning: true,
+        })
+      }
+    )
+
+    it("exposes SpeedApp with its personal-account API", () => {
+      expect(getTrackerBySlug("speedapp")).toMatchObject({
+        url: "https://speedapp.io",
+        platform: "speedapp",
+        apiPath: "/api/me",
+        draft: false,
+        warning: true,
+      })
+    })
+
+    it("keeps Torrentland out of the active registry pending API permission verification", () => {
+      expect(getTrackerBySlug("torrentland")).toBeUndefined()
+      expect(ALL_TRACKERS.find((tracker) => tracker.slug === "torrentland")?.draft).toBe(true)
+    })
+
     it("returns undefined for unknown slug", () => {
       expect(getTrackerBySlug("nonexistent")).toBeUndefined()
     })

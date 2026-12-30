@@ -32,8 +32,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm tsc
-      - run: pnpm biome check src/data/trackers/hd-olimpo.ts src/data/trackers/index.ts src/data/__tests__/tracker-registry.test.ts
-      - run: pnpm exec tsx scripts/validate-trackers.ts hd-olimpo
+      - run: pnpm biome check src/data/trackers/hd-olimpo.ts src/data/trackers/bitporn.ts src/data/trackers/milnueve.ts src/data/trackers/torrenteros.ts src/data/trackers/torrentland.ts src/data/trackers/speedapp.ts src/data/trackers/index.ts src/data/__tests__/tracker-registry.test.ts src/data/platform-types.ts src/lib/credential-forms.ts src/lib/tracker-platforms/index.ts src/lib/tracker-platforms/adapters/speedapp.ts src/lib/tracker-platforms/__tests__/speedapp.test.ts src/lib/tracker-platforms/__tests__/adapters.contract.test.ts
+      - run: pnpm exec tsx scripts/validate-trackers.ts hd-olimpo bitporn milnueve torrenteros speedapp torrentland
       - run: pnpm test:run
 
   build:

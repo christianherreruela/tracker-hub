@@ -13,6 +13,7 @@ export * from "./asiancinema"
 export * from "./avistaz"
 export * from "./beyondhd"
 export * from "./bibliotik"
+export * from "./bitporn"
 export * from "./blutopia"
 export * from "./broadcasthenet"
 export * from "./c411"
@@ -37,6 +38,7 @@ export * from "./infinityhd"
 export * from "./iptorrents"
 export * from "./lst"
 export * from "./luminarr"
+export * from "./milnueve"
 export * from "./morethantv"
 export * from "./myanonamouse"
 export * from "./nebulance"
@@ -57,7 +59,10 @@ export * from "./secretcinema"
 export * from "./seedcore"
 export * from "./seedpool"
 export * from "./skipthecommercials"
+export * from "./speedapp"
 export * from "./sportscult"
+export * from "./torrenteros"
+export * from "./torrentland"
 export * from "./torrentleech"
 export * from "./tr4ker"
 export * from "./tvvault"
@@ -77,6 +82,7 @@ import { asiancinema } from "./asiancinema"
 import { avistaz } from "./avistaz"
 import { beyondhd } from "./beyondhd"
 import { bibliotik } from "./bibliotik"
+import { bitporn } from "./bitporn"
 import { blutopia } from "./blutopia"
 import { broadcasthenet } from "./broadcasthenet"
 import { c411 } from "./c411"
@@ -101,6 +107,7 @@ import { infinityhd } from "./infinityhd"
 import { iptorrents } from "./iptorrents"
 import { lst } from "./lst"
 import { luminarr } from "./luminarr"
+import { milnueve } from "./milnueve"
 import { morethantv } from "./morethantv"
 import { myanonamouse } from "./myanonamouse"
 import { nebulance } from "./nebulance"
@@ -121,7 +128,10 @@ import { secretcinema } from "./secretcinema"
 import { seedcore } from "./seedcore"
 import { seedpool } from "./seedpool"
 import { skipthecommercials } from "./skipthecommercials"
+import { speedapp } from "./speedapp"
 import { sportscult } from "./sportscult"
+import { torrenteros } from "./torrenteros"
+import { torrentland } from "./torrentland"
 import { torrentleech } from "./torrentleech"
 import { tr4ker } from "./tr4ker"
 import { tvvault } from "./tvvault"
@@ -142,6 +152,7 @@ export const ALL_TRACKERS: TrackerRegistryEntry[] = [
   avistaz,
   beyondhd,
   bibliotik,
+  bitporn,
   blutopia,
   broadcasthenet,
   c411,
@@ -166,6 +177,7 @@ export const ALL_TRACKERS: TrackerRegistryEntry[] = [
   iptorrents,
   lst,
   luminarr,
+  milnueve,
   morethantv,
   myanonamouse,
   nebulance,
@@ -186,7 +198,10 @@ export const ALL_TRACKERS: TrackerRegistryEntry[] = [
   seedcore,
   seedpool,
   skipthecommercials,
+  speedapp,
   sportscult,
+  torrenteros,
+  torrentland,
   torrentleech,
   tr4ker,
   tvvault,
