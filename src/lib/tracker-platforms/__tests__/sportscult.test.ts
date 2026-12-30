@@ -1,3 +1,5 @@
+// src/lib/tracker-platforms/__tests__/sportscult.test.ts
+
 import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   extractSportsCultUserId,
@@ -95,6 +97,28 @@ describe("SportsCult profile", () => {
       expect(init?.method ?? "GET").toBe("GET")
       expect(init?.redirect).toBe("manual")
     }
+  })
+
+  it("returns parsed debug stats without the source HTML or cookie", async () => {
+    const secretHtml = `${PROFILE}<div>synthetic-secret</div>`
+    vi
+      .spyOn(global, "fetch")
+      .mockResolvedValueOnce(new Response(HOME))
+      .mockResolvedValueOnce(new Response(secretHtml))
+    const calls = await new SportsCultAdapter().fetchRaw(BASE, TOKEN, "/index.php")
+    expect(calls).toEqual([
+      {
+        label: "Profile",
+        endpoint: "/index.php?page=usercp",
+        data: expect.objectContaining({ username: "example-user", remoteUserId: 42 }),
+        error: null,
+      },
+    ])
+    const serialized = JSON.stringify(calls, (_, value) => {
+      return typeof value === "bigint" ? value.toString() : value
+    })
+    expect(serialized).not.toContain("synthetic-secret")
+    expect(serialized).not.toContain("<table>")
   })
 
   it("does not follow a login or off-origin redirect", async () => {

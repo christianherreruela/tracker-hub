@@ -1,3 +1,8 @@
+// src/lib/tracker-platforms/adapters/sportscult.ts
+//
+// Functions: parseCredentials, authenticatedDocument, extractSportsCultUserId,
+//            dateOnly, count, parseSportsCultProfile, readProfile, SportsCultAdapter
+//
 // Profile-only preview for SportsCult's XBTIT frontend.
 // The profile fields are documented by public integration code; live HTML
 // and permission to automate access still need independent confirmation.
