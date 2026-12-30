@@ -442,9 +442,25 @@ describe("tracker registry", () => {
         platform: "sportscult",
         apiPath: "/index.php",
         minimumPollIntervalMinutes: 1440,
+        bonusName: "Seed Bonus",
+        rules: {
+          minimumRatio: 0.4,
+          seedTimeHours: 0,
+          loginIntervalDays: 365,
+        },
         draft: false,
         warning: true,
       })
+    })
+
+    it("keeps SportsCult's earned ranks distinct from administrative and VIP roles", () => {
+      const entry = getTrackerBySlug("sportscult")
+      expect(entry?.userClasses.filter((c) => !c.outsideLadder).map((c) => c.name)).toEqual([
+        "Sportsman",
+        "Athlete",
+        "ProAthlete",
+      ])
+      expect(entry?.rules?.satisfactionMode).toBeUndefined()
     })
 
     it("exposes HappyFappy as an opt-in preview with a daily poll limit", () => {
