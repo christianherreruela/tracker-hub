@@ -436,6 +436,17 @@ describe("tracker registry", () => {
       expect(ALL_TRACKERS.find((tracker) => tracker.slug === "torrentland")?.draft).toBe(true)
     })
 
+    it("exposes SportsCult as an opt-in preview with a daily poll limit", () => {
+      expect(getTrackerBySlug("sportscult")).toMatchObject({
+        url: "https://sportscult.org",
+        platform: "sportscult",
+        apiPath: "/index.php",
+        minimumPollIntervalMinutes: 1440,
+        draft: false,
+        warning: true,
+      })
+    })
+
     it("exposes HappyFappy as an opt-in preview with a daily poll limit", () => {
       expect(getTrackerBySlug("happyfappy")).toMatchObject({
         url: "https://www.happyfappy.net",

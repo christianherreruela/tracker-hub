@@ -36,6 +36,7 @@ const CREDENTIALS: Record<string, string> = {
   mam: CANARY,
   avistaz: cookieBlob({ username: "someone" }),
   filelist: cookieBlob(),
+  sportscult: cookieBlob(),
   iptorrents: cookieBlob(),
   retrotoon: cookieBlob(),
   torrentleech: JSON.stringify({ username: "someone", password: CANARY }),

@@ -293,6 +293,33 @@ export const CREDENTIAL_FORMS = {
     },
   },
 
+  sportscult: {
+    kind: "cookies",
+    example: "PHPSESSID=abc123def456",
+    extraCookieNames: ["PHPSESSID"],
+    hidesJoinDate: true,
+    dialog: {
+      secret: {
+        label: "Browser Cookies",
+        tooltip:
+          "SportsCult profile preview is read-only. Use only if authorized by tracker staff. Open DevTools (F12) → Network → any request to the site → copy the full Cookie header value.",
+        docs: true,
+        placeholder: "PHPSESSID=abc123def456...",
+        rows: 3,
+      },
+    },
+    sheet: {
+      secret: {
+        label: "Browser Cookies",
+        tooltip:
+          "Open DevTools (F12) → Network → any request to SportsCult → copy the full Cookie header value.",
+        docs: true,
+        placeholder: "PHPSESSID=abc123def456...",
+        rows: 3,
+      },
+    },
+  },
+
   torrentleech: {
     kind: "login",
     hidesJoinDate: false,

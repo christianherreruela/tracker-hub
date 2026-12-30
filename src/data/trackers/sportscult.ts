@@ -5,14 +5,15 @@ import type { TrackerRegistryEntry } from "@/data/tracker-registry"
 export const sportscult: TrackerRegistryEntry = {
   // ── Identity ────────────────────────────────────────────────────────
   slug: "sportscult",
-  name: "Sportscult",
+  name: "SportsCult",
   abbreviation: "SCult",
-  url: "https://sportscult.eu",
+  url: "https://sportscult.org",
   description: "Private tracker with semi-frequent signups for most sports.",
 
   // ── Platform & API ──────────────────────────────────────────────────
-  platform: "custom",
-  apiPath: "/api/user",
+  platform: "sportscult",
+  apiPath: "/index.php",
+  minimumPollIntervalMinutes: 1440,
 
   // ── Content ─────────────────────────────────────────────────────────
   specialty: "Sports",
@@ -41,11 +42,12 @@ export const sportscult: TrackerRegistryEntry = {
   },
 
   // ── Status ──────────────────────────────────────────────────────────
-  warning: false,
-  warningNote: "",
+  warning: true,
+  warningNote:
+    "Experimental read-only profile integration. Use only if permitted by tracker staff. Live profile and rules are not verified; poll at most once per 24 hours automatically.",
 
   // ── Flags ───────────────────────────────────────────────────────────
-  draft: true,
+  draft: false,
   supportsTransitPapers: false,
   profileUrlPattern: "",
 }

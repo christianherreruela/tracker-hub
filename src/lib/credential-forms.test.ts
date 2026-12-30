@@ -39,6 +39,11 @@ describe("CREDENTIAL_FORMS coverage", () => {
       extraCookieNames: ["PHPSESSID", "uid", "pass"],
       example: "PHPSESSID=abc123def456",
     })
+    expect(CREDENTIAL_FORMS.sportscult).toMatchObject({
+      kind: "cookies",
+      extraCookieNames: ["PHPSESSID"],
+      example: "PHPSESSID=abc123def456",
+    })
     expect(CREDENTIAL_FORMS.filelist).toMatchObject({
       extraCookieNames: ["uid", "pass"],
       example: "uid=123; pass=abc123",
@@ -64,7 +69,7 @@ describe("credentialFormFor", () => {
     expect(credentialFormFor({ platform: "gazelle" }).hidesJoinDate).toBe(false)
   })
 
-  it("hides the Join Date field for exactly avistaz, c411, digitalcore, filelist, ggn, iptorrents, luminance, and retrotoon", () => {
+  it("hides the Join Date field for exactly avistaz, c411, digitalcore, filelist, ggn, iptorrents, luminance, retrotoon, and sportscult", () => {
     const hidden = VALID_PLATFORM_TYPES.filter((p) => CREDENTIAL_FORMS[p].hidesJoinDate)
     expect([...hidden].sort()).toEqual(
       [
@@ -76,6 +81,7 @@ describe("credentialFormFor", () => {
         "iptorrents",
         "luminance",
         "retrotoon",
+        "sportscult",
       ].sort()
     )
   })
